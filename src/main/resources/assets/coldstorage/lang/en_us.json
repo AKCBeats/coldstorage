@@ -1,0 +1,10 @@
+{
+  "block.coldstorage.cooler_box": "Cooler Box",
+  "block.coldstorage.fridge": "Fridge",
+  "itemGroup.coldstorage": "Cold Storage",
+  "gui.coldstorage.cold_left": "Cold left: %s",
+  "gui.coldstorage.no_ice": "No ice - food is spoiling",
+  "gui.coldstorage.energy": "%s / %s FE",
+  "gui.coldstorage.fridge_on": "Cooling",
+  "gui.coldstorage.fridge_off": "No power"
+}

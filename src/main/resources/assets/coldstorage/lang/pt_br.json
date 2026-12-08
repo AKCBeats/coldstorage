@@ -1,0 +1,10 @@
+{
+  "block.coldstorage.cooler_box": "Caixa Térmica",
+  "block.coldstorage.fridge": "Geladeira",
+  "itemGroup.coldstorage": "Armazenamento Frio",
+  "gui.coldstorage.cold_left": "Frio restante: %s",
+  "gui.coldstorage.no_ice": "Sem gelo - a comida está apodrecendo",
+  "gui.coldstorage.energy": "%s / %s FE",
+  "gui.coldstorage.fridge_on": "Resfriando",
+  "gui.coldstorage.fridge_off": "Sem energia"
+}

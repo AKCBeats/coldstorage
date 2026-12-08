@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "active=false,facing=north": {
+      "model": "coldstorage:block/cooler_box"
+    },
+    "active=false,facing=east": {
+      "model": "coldstorage:block/cooler_box",
+      "y": 90
+    },
+    "active=false,facing=south": {
+      "model": "coldstorage:block/cooler_box",
+      "y": 180
+    },
+    "active=false,facing=west": {
+      "model": "coldstorage:block/cooler_box",
+      "y": 270
+    },
+    "active=true,facing=north": {
+      "model": "coldstorage:block/cooler_box_on"
+    },
+    "active=true,facing=east": {
+      "model": "coldstorage:block/cooler_box_on",
+      "y": 90
+    },
+    "active=true,facing=south": {
+      "model": "coldstorage:block/cooler_box_on",
+      "y": 180
+    },
+    "active=true,facing=west": {
+      "model": "coldstorage:block/cooler_box_on",
+      "y": 270
+    }
+  }
+}

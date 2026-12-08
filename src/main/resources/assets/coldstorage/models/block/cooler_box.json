@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "coldstorage:block/cooler_box_top",
+    "front": "coldstorage:block/cooler_box_front",
+    "side": "coldstorage:block/cooler_box_side"
+  }
+}

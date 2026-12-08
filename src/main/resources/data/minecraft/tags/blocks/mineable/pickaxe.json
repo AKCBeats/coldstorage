@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "coldstorage:cooler_box",
+    "coldstorage:fridge"
+  ]
+}
