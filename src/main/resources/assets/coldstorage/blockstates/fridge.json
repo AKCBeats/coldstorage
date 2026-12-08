@@ -1,33 +1,63 @@
 {
   "variants": {
-    "active=false,facing=north": {
-      "model": "coldstorage:block/fridge"
+    "active=false,facing=north,half=lower": {
+      "model": "coldstorage:block/fridge_lower"
     },
-    "active=false,facing=east": {
-      "model": "coldstorage:block/fridge",
+    "active=false,facing=east,half=lower": {
+      "model": "coldstorage:block/fridge_lower",
       "y": 90
     },
-    "active=false,facing=south": {
-      "model": "coldstorage:block/fridge",
+    "active=false,facing=south,half=lower": {
+      "model": "coldstorage:block/fridge_lower",
       "y": 180
     },
-    "active=false,facing=west": {
-      "model": "coldstorage:block/fridge",
+    "active=false,facing=west,half=lower": {
+      "model": "coldstorage:block/fridge_lower",
       "y": 270
     },
-    "active=true,facing=north": {
-      "model": "coldstorage:block/fridge_on"
+    "active=true,facing=north,half=lower": {
+      "model": "coldstorage:block/fridge_lower_on"
     },
-    "active=true,facing=east": {
-      "model": "coldstorage:block/fridge_on",
+    "active=true,facing=east,half=lower": {
+      "model": "coldstorage:block/fridge_lower_on",
       "y": 90
     },
-    "active=true,facing=south": {
-      "model": "coldstorage:block/fridge_on",
+    "active=true,facing=south,half=lower": {
+      "model": "coldstorage:block/fridge_lower_on",
       "y": 180
     },
-    "active=true,facing=west": {
-      "model": "coldstorage:block/fridge_on",
+    "active=true,facing=west,half=lower": {
+      "model": "coldstorage:block/fridge_lower_on",
+      "y": 270
+    },
+    "active=false,facing=north,half=upper": {
+      "model": "coldstorage:block/fridge_upper"
+    },
+    "active=false,facing=east,half=upper": {
+      "model": "coldstorage:block/fridge_upper",
+      "y": 90
+    },
+    "active=false,facing=south,half=upper": {
+      "model": "coldstorage:block/fridge_upper",
+      "y": 180
+    },
+    "active=false,facing=west,half=upper": {
+      "model": "coldstorage:block/fridge_upper",
+      "y": 270
+    },
+    "active=true,facing=north,half=upper": {
+      "model": "coldstorage:block/fridge_upper_on"
+    },
+    "active=true,facing=east,half=upper": {
+      "model": "coldstorage:block/fridge_upper_on",
+      "y": 90
+    },
+    "active=true,facing=south,half=upper": {
+      "model": "coldstorage:block/fridge_upper_on",
+      "y": 180
+    },
+    "active=true,facing=west,half=upper": {
+      "model": "coldstorage:block/fridge_upper_on",
       "y": 270
     }
   }

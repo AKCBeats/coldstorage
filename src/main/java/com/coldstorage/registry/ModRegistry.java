@@ -5,6 +5,7 @@ import com.coldstorage.block.CoolerBoxBlock;
 import com.coldstorage.block.FridgeBlock;
 import com.coldstorage.blockentity.CoolerBoxBlockEntity;
 import com.coldstorage.blockentity.FridgeBlockEntity;
+import com.coldstorage.blockentity.FridgePartBlockEntity;
 import com.coldstorage.menu.CoolerBoxMenu;
 import com.coldstorage.menu.FridgeMenu;
 import net.minecraft.core.registries.Registries;
@@ -13,6 +14,7 @@ import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.DoubleHighBlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
@@ -49,7 +51,7 @@ public final class ModRegistry {
             () -> new BlockItem(COOLER_BOX.get(), new Item.Properties()));
 
     public static final RegistryObject<Item> FRIDGE_ITEM = ITEMS.register("fridge",
-            () -> new BlockItem(FRIDGE.get(), new Item.Properties()));
+            () -> new DoubleHighBlockItem(FRIDGE.get(), new Item.Properties()));
 
     // ---- Block entities ----
     public static final RegistryObject<BlockEntityType<CoolerBoxBlockEntity>> COOLER_BOX_BE =
@@ -59,6 +61,11 @@ public final class ModRegistry {
     public static final RegistryObject<BlockEntityType<FridgeBlockEntity>> FRIDGE_BE =
             BLOCK_ENTITIES.register("fridge",
                     () -> BlockEntityType.Builder.of(FridgeBlockEntity::new, FRIDGE.get()).build(null));
+
+    /** Metade de cima da geladeira: so repassa capabilities para a metade de baixo. */
+    public static final RegistryObject<BlockEntityType<FridgePartBlockEntity>> FRIDGE_PART_BE =
+            BLOCK_ENTITIES.register("fridge_part",
+                    () -> BlockEntityType.Builder.of(FridgePartBlockEntity::new, FRIDGE.get()).build(null));
 
     // ---- Menus ----
     public static final RegistryObject<MenuType<CoolerBoxMenu>> COOLER_BOX_MENU = MENUS.register("cooler_box",

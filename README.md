@@ -4,8 +4,8 @@ Mod addon para o **Spoiled (Mrbysco) 2.2.x**. Dois blocos que pausam o apodrecim
 
 | Bloco | Como congela | Slots |
 |---|---|---|
-| **Cooler Box** (`coldstorage:cooler_box`) | 1 gelo no slot de gelo "derrete" num tanque de frio, consumido 1 tick por vez. Enquanto houver frio, congela. | 1 gelo + 27 |
-| **Fridge** (`coldstorage:fridge`) | Consome Forge Energy (FE) a cada tick. Enquanto conseguir consumir, congela. | 27 |
+| **Cooler Box** (`coldstorage:cooler_box`) | 1 gelo no slot de gelo "derrete" num tanque de frio, consumido 1 tick por vez. Enquanto houver frio, congela. | 1 gelo + 18 (2 linhas) |
+| **Fridge** (`coldstorage:fridge`) | Consome Forge Energy (FE) a cada tick. Enquanto conseguir consumir, congela. | 45 (5 linhas); ocupa 2 blocos de altura |
 
 Sem gelo / sem energia, a comida volta a apodrecer de onde parou (o `SpoilTimer` fica congelado no NBT do item).
 
@@ -54,6 +54,12 @@ Roteiro:
 - `blockentity/CoolerBoxBlockEntity` / `FridgeBlockEntity` — logica de gelo / energia
 - `menu/*` e `client/*` — GUIs (desenhadas por codigo, sem textura de GUI)
 - `tools/gen_resources.py` — regenera texturas 16x16, modelos, lang, receitas, loot e tags
+  (**cuidado:** sobrescreve as texturas; nao rode se voce ja editou as suas)
+- `block/FridgeBlock` + `blockentity/FridgePartBlockEntity` — geladeira de 2 blocos (metade de cima repassa energia/itens para a de baixo)
+
+## Atualizando de versoes antigas
+- Cooler box e geladeira antigos (28 / 27 slots) sao ajustados ao carregar; itens que nao cabem no tamanho novo caem no chao.
+- Geladeiras da versao de 1 bloco nao tem a metade de cima: serao quebradas na primeira atualizacao de vizinhanca e dropam o conteudo. Recoloque.
 
 ## Limitacoes conhecidas
 - Outro mod que chame `getCapability(ITEM_HANDLER)` sem lado vera o bloco vazio enquanto gelado.

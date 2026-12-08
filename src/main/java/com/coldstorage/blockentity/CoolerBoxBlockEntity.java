@@ -19,13 +19,14 @@ import net.minecraftforge.items.ItemStackHandler;
 import javax.annotation.Nullable;
 
 /**
- * Cooler box: slot 0 = gelo, slots 1..27 = armazenamento.
+ * Cooler box: slot 0 = gelo, slots 1..18 = armazenamento (2 linhas).
  * O gelo "derrete" para um tanque interno de frio (em ticks) que e consumido 1 por tick.
  * Enquanto o tanque tem frio, o bloco esta gelado e o Spoiled nao mexe nos itens.
  */
 public class CoolerBoxBlockEntity extends AbstractColdBlockEntity {
     public static final int ICE_SLOT = 0;
-    public static final int SLOTS = 28; // 1 gelo + 27 armazenamento
+    public static final int STORAGE_ROWS = 2;
+    public static final int SLOTS = 1 + STORAGE_ROWS * 9; // 1 gelo + 18 armazenamento = 19
     public static final int DATA_COUNT = 3;
 
     /** Frio restante, em ticks. */
@@ -70,12 +71,19 @@ public class CoolerBoxBlockEntity extends AbstractColdBlockEntity {
 
             @Override
             protected void onContentsChanged(int slot) {
-                setChanged();
+                markDirty();
             }
         };
     }
 
+    @Override
+    protected int slotCount() {
+        return SLOTS;
+    }
+
     public static void serverTick(Level level, BlockPos pos, BlockState state, CoolerBoxBlockEntity be) {
+        be.dropOverflow(level, pos);
+
         // 1) Se o tanque esgotou, derrete 1 gelo do slot (antes de decidir se esta frio,
         //    para nao haver um tick "quente" entre um gelo e o proximo).
         if (be.coolant <= 0) {

@@ -26,7 +26,7 @@ public class CoolerBoxMenu extends AbstractColdMenu {
     /** Construtor do SERVIDOR. */
     public CoolerBoxMenu(int id, Inventory playerInv, IItemHandler handler, ContainerData data,
                          ContainerLevelAccess access) {
-        super(ModRegistry.COOLER_BOX_MENU.get(), id, playerInv, handler, data, access, CoolerBoxBlockEntity.SLOTS);
+        super(ModRegistry.COOLER_BOX_MENU.get(), id, data, access, CoolerBoxBlockEntity.SLOTS, CoolerBoxBlockEntity.STORAGE_ROWS);
         addSlot(new IceSlot(handler, CoolerBoxBlockEntity.ICE_SLOT, ICE_X, ICE_Y));
         addStorageGrid(handler, 1);
         addPlayerSlots(playerInv);

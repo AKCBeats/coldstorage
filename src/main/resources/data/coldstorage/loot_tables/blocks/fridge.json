@@ -7,7 +7,16 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "coldstorage:fridge"
+          "name": "coldstorage:fridge",
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "coldstorage:fridge",
+              "properties": {
+                "half": "lower"
+              }
+            }
+          ]
         }
       ],
       "conditions": [

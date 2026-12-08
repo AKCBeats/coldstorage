@@ -19,9 +19,11 @@ import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemStackHandler;
 
 import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
- * Base dos dois blocos. Guarda o inventario e o estado "gelado" (cold).
+ * Base dos blocos com inventario. Guarda o inventario e o estado "gelado" (cold).
  *
  * =========  A PONTE COM O SPOILED  =========
  * O Spoiled 2.2.2 so varre block entities que respondem a
@@ -38,6 +40,9 @@ public abstract class AbstractColdBlockEntity extends BlockEntity implements Men
     /** true = congelando o apodrecimento agora. Atualizado no tick do servidor. */
     protected boolean cold;
 
+    /** Itens que nao cabem mais quando o inventario encolhe entre versoes; sao dropados no proximo tick. */
+    private final List<ItemStack> overflow = new ArrayList<>();
+
     protected AbstractColdBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
         this.items = createHandler();
@@ -47,12 +52,22 @@ public abstract class AbstractColdBlockEntity extends BlockEntity implements Men
     /** Subclasses criam o handler (nao use campos da subclasse aqui: ela ainda nao foi construida). */
     protected abstract ItemStackHandler createHandler();
 
+    /** Quantidade de slots esperada (usada para migrar inventarios salvos com outro tamanho). */
+    protected abstract int slotCount();
+
     public ItemStackHandler getItems() {
         return items;
     }
 
     public boolean isCold() {
         return cold;
+    }
+
+    /** setChanged() seguro: durante o load o level ainda pode ser nulo. */
+    protected void markDirty() {
+        if (level != null) {
+            setChanged();
+        }
     }
 
     /** Atualiza o flag e a propriedade ACTIVE do blockstate (textura da frente). */
@@ -74,6 +89,16 @@ public abstract class AbstractColdBlockEntity extends BlockEntity implements Men
                 items.setStackInSlot(i, ItemStack.EMPTY);
             }
         }
+        dropOverflow(level, pos);
+    }
+
+    /** Dropa itens que sobraram de uma migracao de tamanho do inventario. */
+    protected void dropOverflow(Level level, BlockPos pos) {
+        if (overflow.isEmpty()) return;
+        for (ItemStack stack : overflow) {
+            Containers.dropItemStack(level, pos.getX(), pos.getY() + 1.0D, pos.getZ(), stack);
+        }
+        overflow.clear();
     }
 
     @Override
@@ -110,6 +135,28 @@ public abstract class AbstractColdBlockEntity extends BlockEntity implements Men
     public void load(CompoundTag tag) {
         super.load(tag);
         items.deserializeNBT(tag.getCompound("Items"));
+        resizeInventory();
         cold = tag.getBoolean("Cold");
+    }
+
+    /** Blocos salvos numa versao com outro numero de slots: ajusta sem perder itens (o excesso e dropado). */
+    private void resizeInventory() {
+        int expected = slotCount();
+        if (items.getSlots() == expected) return;
+
+        List<ItemStack> old = new ArrayList<>(items.getSlots());
+        for (int i = 0; i < items.getSlots(); i++) {
+            old.add(items.getStackInSlot(i));
+        }
+        items.setSize(expected);
+        for (int i = 0; i < old.size(); i++) {
+            ItemStack stack = old.get(i);
+            if (stack.isEmpty()) continue;
+            if (i < expected) {
+                items.setStackInSlot(i, stack);
+            } else {
+                overflow.add(stack);
+            }
+        }
     }
 }

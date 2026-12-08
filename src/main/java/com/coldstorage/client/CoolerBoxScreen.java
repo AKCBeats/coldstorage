@@ -10,8 +10,8 @@ public class CoolerBoxScreen extends AbstractContainerScreen<CoolerBoxMenu> {
     public CoolerBoxScreen(CoolerBoxMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
         this.imageWidth = 176;
-        this.imageHeight = 204;
-        this.inventoryLabelY = this.imageHeight - 94;
+        this.imageHeight = menu.getImageHeight();
+        this.inventoryLabelY = menu.getPlayerInvY() - 11;
     }
 
     @Override

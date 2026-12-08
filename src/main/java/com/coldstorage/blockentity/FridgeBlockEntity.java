@@ -1,5 +1,6 @@
 package com.coldstorage.blockentity;
 
+import com.coldstorage.block.AbstractColdBlock;
 import com.coldstorage.config.ColdConfig;
 import com.coldstorage.menu.FridgeMenu;
 import com.coldstorage.registry.ModRegistry;
@@ -13,6 +14,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
@@ -23,11 +25,14 @@ import net.minecraftforge.items.ItemStackHandler;
 import javax.annotation.Nullable;
 
 /**
- * Geladeira: 27 slots. Enquanto consegue consumir FE a cada tick, fica gelada.
+ * Geladeira: 45 slots (5 linhas) e 2 blocos de altura. Inventario e energia ficam so na metade de baixo
+ * (a de cima e um FridgePartBlockEntity que repassa as capabilities).
+ * Enquanto consegue consumir FE a cada tick, fica gelada.
  * Compativel com qualquer mod que entregue Forge Energy (cabos, geradores, etc.).
  */
 public class FridgeBlockEntity extends AbstractColdBlockEntity {
-    public static final int SLOTS = 27;
+    public static final int STORAGE_ROWS = 5;
+    public static final int SLOTS = STORAGE_ROWS * 9; // 45
     public static final int DATA_COUNT = 5;
 
     private FridgeEnergy energy; // nao-final de proposito: lido pelo ContainerData anonimo acima do construtor
@@ -69,14 +74,29 @@ public class FridgeBlockEntity extends AbstractColdBlockEntity {
         return new ItemStackHandler(SLOTS) {
             @Override
             protected void onContentsChanged(int slot) {
-                setChanged();
+                markDirty();
             }
         };
     }
 
+    @Override
+    protected int slotCount() {
+        return SLOTS;
+    }
+
     public static void serverTick(Level level, BlockPos pos, BlockState state, FridgeBlockEntity be) {
+        be.dropOverflow(level, pos);
+
         boolean powered = be.energy.consume(ColdConfig.FRIDGE_FE_PER_TICK.get());
         be.applyCold(level, pos, state, powered);
+
+        // A metade de cima tambem precisa trocar a textura da frente (acesa/apagada).
+        BlockPos upperPos = pos.above();
+        BlockState upper = level.getBlockState(upperPos);
+        if (upper.is(state.getBlock()) && upper.hasProperty(AbstractColdBlock.ACTIVE)
+                && upper.getValue(AbstractColdBlock.ACTIVE) != powered) {
+            level.setBlock(upperPos, upper.setValue(AbstractColdBlock.ACTIVE, powered), Block.UPDATE_CLIENTS);
+        }
 
         // Salva a energia no maximo 1x por segundo, e so se mudou.
         if (level.getGameTime() % 20 == 0 && be.energy.getEnergyStored() != be.lastSavedEnergy) {

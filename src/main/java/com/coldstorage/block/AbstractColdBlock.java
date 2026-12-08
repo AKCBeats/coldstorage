@@ -48,13 +48,18 @@ public abstract class AbstractColdBlock extends BaseEntityBlock {
         return RenderShape.MODEL;
     }
 
+    /** Posicao do block entity "dono" do inventario. Blocos de 2 de altura sobrescrevem isto. */
+    protected BlockPos controllerPos(BlockState state, BlockPos pos) {
+        return pos;
+    }
+
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
                                  InteractionHand hand, BlockHitResult hit) {
         if (level.isClientSide) {
             return InteractionResult.SUCCESS;
         }
-        BlockEntity be = level.getBlockEntity(pos);
+        BlockEntity be = level.getBlockEntity(controllerPos(state, pos));
         if (be instanceof MenuProvider provider && player instanceof ServerPlayer serverPlayer) {
             serverPlayer.openMenu(provider);
         }
