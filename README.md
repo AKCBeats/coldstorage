@@ -19,6 +19,11 @@ para `side == null` (ver `AbstractColdBlockEntity.getCapability`). Hoppers/pipes
 - Geladeira: 10 FE/tick, buffer 20000 FE, aceita ate 500 FE por insercao
 - Itens aceitos no slot de gelo: tag `coldstorage:coolants` (datapack pode adicionar mais; sem valor proprio valem como gelo comum)
 
+## Receitas
+- **Cooler Box:** 3 barras de ferro (linha de cima); balde de agua, bau, balde de agua (meio); 3 blocos de ferro (embaixo).
+  Os baldes voltam vazios (resto de crafting do balde de agua do vanilla).
+- **Geladeira:** coluna do meio = 2 cooler boxes + bloco de redstone embaixo; barras de ferro nas duas colunas laterais.
+
 ## Compilar pelo GitHub (sem instalar nada)
 O projeto ja traz `.github/workflows/build.yml` (JDK 17 + Gradle 8.1.1, sem precisar do gradlew).
 1. Crie um repositorio no GitHub e envie esta pasta:

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Gera texturas 16x16 (placeholders), blockstates, modelos, lang, receitas, loot tables e tags.
 Rode na raiz do projeto:  python3 tools/gen_resources.py   (precisa de Pillow).
-ATENCAO: sobrescreve as texturas! Se voce ja editou as suas, nao rode de novo (ou comente a parte de texturas)."""
+Texturas que ja existem NAO sao sobrescritas (apague o PNG se quiser regenerar o padrao)."""
 import json, os
 from PIL import Image
 
@@ -18,6 +18,8 @@ def w(path, obj):
 
 # ---------------- texturas ----------------
 def tex(name, fn):
+    if os.path.exists(f"{A}/textures/block/{name}.png"):
+        return  # ja existe (pode ser uma textura editada por voce): nao sobrescreve
     img = Image.new("RGBA", (16, 16))
     px = img.load()
     for y in range(16):
@@ -184,16 +186,24 @@ w(f"{A}/lang/pt_br.json", {
     f"gui.{MOD}.fridge_off": "Sem energia",
 })
 
-# ---------------- receitas (PROVISORIAS: serao redefinidas) ----------------
+# ---------------- receitas ----------------
+# Cooler box:   I I I      I = barra de ferro, B = balde de agua, C = bau, W = bloco de ferro
+#               B C B      Os 2 baldes de agua voltam como baldes VAZIOS (resto de crafting do proprio balde).
+#               W W W
 w(f"{D}/recipes/cooler_box.json", {
     "type": "minecraft:crafting_shaped", "category": "misc",
-    "pattern": ["PPP", "ICI", "PPP"],
-    "key": {"P": {"tag": "minecraft:planks"}, "I": {"item": "minecraft:iron_ingot"}, "C": {"item": "minecraft:chest"}},
+    "pattern": ["III", "BCB", "WWW"],
+    "key": {"I": {"item": "minecraft:iron_ingot"}, "B": {"item": "minecraft:water_bucket"},
+            "C": {"item": "minecraft:chest"}, "W": {"item": "minecraft:iron_block"}},
     "result": {"item": f"{MOD}:cooler_box"}})
+# Geladeira:    I K I      K = cooler box (x2, empilhados), R = bloco de redstone
+#               I K I
+#               I R I
 w(f"{D}/recipes/fridge.json", {
     "type": "minecraft:crafting_shaped", "category": "misc",
-    "pattern": ["III", "ICI", "IRI"],
-    "key": {"I": {"item": "minecraft:iron_ingot"}, "C": {"item": "minecraft:chest"}, "R": {"item": "minecraft:redstone"}},
+    "pattern": ["IKI", "IKI", "IRI"],
+    "key": {"I": {"item": "minecraft:iron_ingot"}, "K": {"item": f"{MOD}:cooler_box"},
+            "R": {"item": "minecraft:redstone_block"}},
     "result": {"item": f"{MOD}:fridge"}})
 
 # ---------------- loot tables ----------------
