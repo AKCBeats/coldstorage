@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "bottom": "coldstorage:block/sealed_block",
+    "top": "coldstorage:block/sealed_block",
+    "side": "coldstorage:block/sealed_block"
+  }
+}

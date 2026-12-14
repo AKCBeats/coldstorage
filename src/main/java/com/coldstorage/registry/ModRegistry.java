@@ -2,10 +2,22 @@ package com.coldstorage.registry;
 
 import com.coldstorage.ColdStorage;
 import com.coldstorage.block.CoolerBoxBlock;
+import com.coldstorage.block.EnergyClimatizerBlock;
+import com.coldstorage.block.EnergyConduitBlock;
+import com.coldstorage.block.FluidConduitBlock;
 import com.coldstorage.block.FridgeBlock;
+import com.coldstorage.block.SealedBlock;
+import com.coldstorage.block.SealedDoorBlock;
+import com.coldstorage.block.ShelfBlock;
+import com.coldstorage.block.WaterClimatizerBlock;
 import com.coldstorage.blockentity.CoolerBoxBlockEntity;
+import com.coldstorage.blockentity.EnergyClimatizerBlockEntity;
+import com.coldstorage.blockentity.EnergyConduitBlockEntity;
+import com.coldstorage.blockentity.FluidConduitBlockEntity;
 import com.coldstorage.blockentity.FridgeBlockEntity;
 import com.coldstorage.blockentity.FridgePartBlockEntity;
+import com.coldstorage.blockentity.ShelfBlockEntity;
+import com.coldstorage.blockentity.WaterClimatizerBlockEntity;
 import com.coldstorage.menu.CoolerBoxMenu;
 import com.coldstorage.menu.FridgeMenu;
 import net.minecraft.core.registries.Registries;
@@ -18,14 +30,20 @@ import net.minecraft.world.item.DoubleHighBlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
+
+import java.util.function.Supplier;
 
 public final class ModRegistry {
     private static final String ID = ColdStorage.MOD_ID;
@@ -37,7 +55,21 @@ public final class ModRegistry {
     public static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(ForgeRegistries.MENU_TYPES, ID);
     public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ID);
 
-    // ---- Blocos ----
+    /** Registra o bloco e um BlockItem com o mesmo nome. */
+    private static RegistryObject<Block> blockWithItem(String name, Supplier<Block> supplier) {
+        RegistryObject<Block> block = BLOCKS.register(name, supplier);
+        ITEMS.register(name, () -> new BlockItem(block.get(), new Item.Properties()));
+        return block;
+    }
+
+    private static BlockBehaviour.Properties sealedProps() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_ORANGE)
+                .strength(2.0F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops();
+    }
+
+    // =====================================================================
+    //  Cooler box e geladeira
+    // =====================================================================
     public static final RegistryObject<Block> COOLER_BOX = BLOCKS.register("cooler_box",
             () -> new CoolerBoxBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_LIGHT_BLUE).strength(2.0F).sound(SoundType.METAL)));
@@ -46,14 +78,60 @@ public final class ModRegistry {
             () -> new FridgeBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL).strength(3.0F).sound(SoundType.METAL)));
 
-    // ---- Itens ----
     public static final RegistryObject<Item> COOLER_BOX_ITEM = ITEMS.register("cooler_box",
             () -> new BlockItem(COOLER_BOX.get(), new Item.Properties()));
 
     public static final RegistryObject<Item> FRIDGE_ITEM = ITEMS.register("fridge",
             () -> new DoubleHighBlockItem(FRIDGE.get(), new Item.Properties()));
 
-    // ---- Block entities ----
+    // =====================================================================
+    //  Adega: materiais de construcao
+    // =====================================================================
+    /** Intermediarios (nao colocaveis): vao ao forno para virar o bloco / a porta selados. */
+    public static final RegistryObject<Item> COATED_COBBLESTONE = ITEMS.register("coated_cobblestone",
+            () -> new Item(new Item.Properties()));
+    public static final RegistryObject<Item> COATED_DOOR = ITEMS.register("coated_door",
+            () -> new Item(new Item.Properties()));
+
+    public static final RegistryObject<Block> SEALED_BLOCK = blockWithItem("sealed_block",
+            () -> new SealedBlock(sealedProps()));
+
+    // variantes decorativas: NAO selam a sala
+    public static final RegistryObject<Block> SEALED_STAIRS = blockWithItem("sealed_stairs",
+            () -> new StairBlock(() -> SEALED_BLOCK.get().defaultBlockState(), sealedProps()));
+    public static final RegistryObject<Block> SEALED_SLAB = blockWithItem("sealed_slab",
+            () -> new SlabBlock(sealedProps()));
+    public static final RegistryObject<Block> SEALED_WALL = blockWithItem("sealed_wall",
+            () -> new WallBlock(sealedProps()));
+
+    public static final RegistryObject<Block> SEALED_DOOR = BLOCKS.register("sealed_door",
+            () -> new SealedDoorBlock(BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_ORANGE)
+                    .strength(3.0F).sound(SoundType.STONE).noOcclusion().pushReaction(PushReaction.DESTROY)));
+    public static final RegistryObject<Item> SEALED_DOOR_ITEM = ITEMS.register("sealed_door",
+            () -> new DoubleHighBlockItem(SEALED_DOOR.get(), new Item.Properties()));
+
+    public static final RegistryObject<Block> ENERGY_CONDUIT = blockWithItem("energy_conduit",
+            () -> new EnergyConduitBlock(sealedProps()));
+    public static final RegistryObject<Block> FLUID_CONDUIT = blockWithItem("fluid_conduit",
+            () -> new FluidConduitBlock(sealedProps()));
+
+    // =====================================================================
+    //  Adega: estante e climatizadores
+    // =====================================================================
+    public static final RegistryObject<Block> SHELF = blockWithItem("shelf",
+            () -> new ShelfBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
+                    .strength(1.5F).sound(SoundType.WOOD).noOcclusion()));
+
+    public static final RegistryObject<Block> ENERGY_CLIMATIZER = blockWithItem("climatizer_energy",
+            () -> new EnergyClimatizerBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL)
+                    .strength(3.0F).sound(SoundType.METAL)));
+    public static final RegistryObject<Block> WATER_CLIMATIZER = blockWithItem("climatizer_water",
+            () -> new WaterClimatizerBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE)
+                    .strength(3.0F).sound(SoundType.METAL)));
+
+    // =====================================================================
+    //  Block entities
+    // =====================================================================
     public static final RegistryObject<BlockEntityType<CoolerBoxBlockEntity>> COOLER_BOX_BE =
             BLOCK_ENTITIES.register("cooler_box",
                     () -> BlockEntityType.Builder.of(CoolerBoxBlockEntity::new, COOLER_BOX.get()).build(null));
@@ -67,22 +145,44 @@ public final class ModRegistry {
             BLOCK_ENTITIES.register("fridge_part",
                     () -> BlockEntityType.Builder.of(FridgePartBlockEntity::new, FRIDGE.get()).build(null));
 
-    // ---- Menus ----
+    public static final RegistryObject<BlockEntityType<ShelfBlockEntity>> SHELF_BE =
+            BLOCK_ENTITIES.register("shelf",
+                    () -> BlockEntityType.Builder.of(ShelfBlockEntity::new, SHELF.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<EnergyClimatizerBlockEntity>> ENERGY_CLIMATIZER_BE =
+            BLOCK_ENTITIES.register("climatizer_energy",
+                    () -> BlockEntityType.Builder.of(EnergyClimatizerBlockEntity::new, ENERGY_CLIMATIZER.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<WaterClimatizerBlockEntity>> WATER_CLIMATIZER_BE =
+            BLOCK_ENTITIES.register("climatizer_water",
+                    () -> BlockEntityType.Builder.of(WaterClimatizerBlockEntity::new, WATER_CLIMATIZER.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<EnergyConduitBlockEntity>> ENERGY_CONDUIT_BE =
+            BLOCK_ENTITIES.register("energy_conduit",
+                    () -> BlockEntityType.Builder.of(EnergyConduitBlockEntity::new, ENERGY_CONDUIT.get()).build(null));
+
+    public static final RegistryObject<BlockEntityType<FluidConduitBlockEntity>> FLUID_CONDUIT_BE =
+            BLOCK_ENTITIES.register("fluid_conduit",
+                    () -> BlockEntityType.Builder.of(FluidConduitBlockEntity::new, FLUID_CONDUIT.get()).build(null));
+
+    // =====================================================================
+    //  Menus
+    // =====================================================================
     public static final RegistryObject<MenuType<CoolerBoxMenu>> COOLER_BOX_MENU = MENUS.register("cooler_box",
             () -> new MenuType<>(CoolerBoxMenu::new, FeatureFlags.DEFAULT_FLAGS));
 
     public static final RegistryObject<MenuType<FridgeMenu>> FRIDGE_MENU = MENUS.register("fridge",
             () -> new MenuType<>(FridgeMenu::new, FeatureFlags.DEFAULT_FLAGS));
 
-    // ---- Aba criativa ----
+    // =====================================================================
+    //  Aba criativa (lista todos os itens registrados, na ordem de registro)
+    // =====================================================================
     public static final RegistryObject<CreativeModeTab> MAIN_TAB = TABS.register("main",
             () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup." + ID))
                     .icon(() -> new ItemStack(COOLER_BOX_ITEM.get()))
-                    .displayItems((params, output) -> {
-                        output.accept(COOLER_BOX_ITEM.get());
-                        output.accept(FRIDGE_ITEM.get());
-                    })
+                    .displayItems((params, output) ->
+                            ITEMS.getEntries().forEach(item -> output.accept(item.get())))
                     .build());
 
     public static void register(IEventBus bus) {
