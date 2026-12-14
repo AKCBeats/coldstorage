@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "coldstorage:block/energy_conduit"
+    }
+  }
+}

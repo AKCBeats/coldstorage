@@ -24,6 +24,45 @@ para `side == null` (ver `AbstractColdBlockEntity.getCapability`). Hoppers/pipes
   Os baldes voltam vazios (resto de crafting do balde de agua do vanilla).
 - **Geladeira:** coluna do meio = 2 cooler boxes + bloco de redstone embaixo; barras de ferro nas duas colunas laterais.
 
+## Adega (PROTOTIPO)
+Sala selada com estantes e climatizadores. Tudo abaixo ainda e um rascunho para teste.
+
+**Construcao** (receitas provisorias):
+- Pedregulho revestido = pedregulho + 2 argila (item intermediario) -> **forno** -> **Bloco Selado** (parede).
+- Porta revestida = porta de madeira + 4 argila -> **forno** -> **Porta Selada** (so sela quando FECHADA).
+- **Passagem de Energia** = bloco selado + redstone. **Passagem de Fluido** = bloco selado + balde vazio.
+  Ambas contam como parede e repassam energia/fluido para o bloco do lado OPOSTO (cabos/canos de outros mods ligam nelas).
+- Escada, laje e muro selados: decoracao, **nao** selam a sala.
+
+**Regras da sala:** a varredura parte da estante. Tudo que encosta no interior precisa ser parede selada
+(bloco selado, porta fechada, passagens). Qualquer outro bloco cubico (pedra, terra, madeira...) conta como defeito
+e a mensagem mostra a coordenada do vazamento. Blocos nao-cubicos (tochas, escadas, lajes...) sao tratados como interior,
+entao um buraco coberto por uma laje continua vazando. Limites na config (`maxVolume`, `maxSpan`).
+
+**Estante:** so pode ser colocada dentro de sala valida. 6 vaos (2 prateleiras x 3), itens visiveis, aceita qualquer
+comida (itens comestiveis + tag `coldstorage:shelf_food`). Clique na FRENTE: com comida na mao coloca no vao mirado;
+de mao vazia pega a pilha (agachado = 1 item). Clique nas OUTRAS faces: mostra o estado da sala e a velocidade do apodrecimento.
+
+**Climatizadores** (dentro da sala; clique para ver o estado):
+- **Eletrico:** gasta FE por tick -> comida 3x mais lenta (fator 0.3333).
+- **A agua:** tanque de 8000 mB (balde ou cano pela Passagem de Fluido) -> comida 2x mais lenta (fator 0.5).
+- Com os dois ligados vale o melhor. Os fatores e consumos estao em `config/coldstorage-common.toml` (secao `cellar`).
+- **Sala sem climatizador:** por padrao NAO muda a velocidade (`roomOnlyFactor = 1.0`). Ajuste na config se quiser um bonus.
+
+**Como o efeito funciona:** a estante calcula o fator da sala e, quando o Spoiled a consulta, se "esconde" em parte das
+varreduras (proporcao 1 - fator). O Spoiled consulta a estante DUAS vezes por varredura; por isso a decisao e tomada
+uma vez por tick (senao o fator viraria fator^2). So blocos deste mod ganham o bonus: bau/barril do vanilla nao.
+
+**Roteiro de teste da adega:**
+1. Monte uma sala pequena (ex.: 3x3x3 por dentro) toda de blocos selados, com porta selada.
+2. Segure uma estante e tente coloca-la FORA da sala (deve recusar) e DENTRO (deve aceitar).
+3. Clique numa lateral da estante: "Sala selada - ... 100% da velocidade normal".
+4. Coloque o Climatizador Eletrico dentro, ligue energia (gerador/cabo de outro mod): em ate ~5 s a estante mostra 33%.
+5. Coloque o Climatizador a Agua, encha com baldes: 50%. Com os dois: 33%.
+6. Abra a porta, troque uma parede por pedra, ou ponha uma laje no lugar de um bloco: a sala deve ficar invalida (100%).
+7. Passagem de Energia numa parede: cabo por fora, climatizador encostado por dentro (ou cabo dentro).
+8. Compare a comida (tooltip do Spoiled) na estante com a do bau no mesmo tempo.
+
 ## Compilar pelo GitHub (sem instalar nada)
 O projeto ja traz `.github/workflows/build.yml` (JDK 17 + Gradle 8.1.1, sem precisar do gradlew).
 1. Crie um repositorio no GitHub e envie esta pasta:
@@ -58,7 +97,8 @@ Roteiro:
 - `blockentity/AbstractColdBlockEntity` — inventario, estado gelado e **o truque da capability**
 - `blockentity/CoolerBoxBlockEntity` / `FridgeBlockEntity` — logica de gelo / energia
 - `menu/*` e `client/*` — GUIs (desenhadas por codigo, sem textura de GUI)
-- `tools/gen_resources.py` — regenera texturas 16x16, modelos, lang, receitas, loot e tags
+- `room/RoomScanner` — varredura da sala; `blockentity/ShelfBlockEntity` — efeito no Spoiled; `client/ShelfRenderer` — itens visiveis
+- `tools/gen_resources.py` + `tools/gen_adega.py` — regeneram texturas 16x16, modelos, lang, receitas, loot e tags
   (**cuidado:** sobrescreve as texturas; nao rode se voce ja editou as suas)
 - `block/FridgeBlock` + `blockentity/FridgePartBlockEntity` — geladeira de 2 blocos (metade de cima repassa energia/itens para a de baixo)
 

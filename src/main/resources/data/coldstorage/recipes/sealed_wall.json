@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SSS",
+    "SSS"
+  ],
+  "key": {
+    "S": {
+      "item": "coldstorage:sealed_block"
+    }
+  },
+  "result": {
+    "item": "coldstorage:sealed_wall",
+    "count": 6
+  }
+}

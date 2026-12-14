@@ -165,7 +165,7 @@ w(f"{A}/models/item/fridge.json", {
     }})
 
 # ---------------- lang ----------------
-w(f"{A}/lang/en_us.json", {
+lang_en = {
     f"block.{MOD}.cooler_box": "Cooler Box",
     f"block.{MOD}.fridge": "Fridge",
     f"itemGroup.{MOD}": "Cold Storage",
@@ -174,8 +174,8 @@ w(f"{A}/lang/en_us.json", {
     f"gui.{MOD}.energy": "%s / %s FE",
     f"gui.{MOD}.fridge_on": "Cooling",
     f"gui.{MOD}.fridge_off": "No power",
-})
-w(f"{A}/lang/pt_br.json", {
+}
+lang_pt = {
     f"block.{MOD}.cooler_box": "Caixa Térmica",
     f"block.{MOD}.fridge": "Geladeira",
     f"itemGroup.{MOD}": "Armazenamento Frio",
@@ -184,7 +184,7 @@ w(f"{A}/lang/pt_br.json", {
     f"gui.{MOD}.energy": "%s / %s FE",
     f"gui.{MOD}.fridge_on": "Resfriando",
     f"gui.{MOD}.fridge_off": "Sem energia",
-})
+}
 
 # ---------------- receitas ----------------
 # Cooler box:   I I I      I = barra de ferro, B = balde de agua, C = bau, W = bloco de ferro
@@ -225,6 +225,16 @@ w(f"{D}/loot_tables/blocks/fridge.json", {
 # ---------------- tags ----------------
 w(f"{D}/tags/items/coolants.json", {"replace": False,
     "values": ["minecraft:ice", "minecraft:packed_ice", "minecraft:blue_ice"]})
-w(f"{R}/data/minecraft/tags/blocks/mineable/pickaxe.json", {"replace": False,
-    "values": [f"{MOD}:cooler_box", f"{MOD}:fridge"]})
+pickaxe = [f"{MOD}:cooler_box", f"{MOD}:fridge"]
+
+# ---------------- adega (sala selada, estante, climatizadores...) ----------------
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gen_adega
+gen_adega.run({"w": w, "tex": tex, "A": A, "D": D, "R": R, "MOD": MOD,
+               "lang_en": lang_en, "lang_pt": lang_pt, "pickaxe": pickaxe})
+
+w(f"{A}/lang/en_us.json", lang_en)
+w(f"{A}/lang/pt_br.json", lang_pt)
+w(f"{R}/data/minecraft/tags/blocks/mineable/pickaxe.json", {"replace": False, "values": pickaxe})
 print("recursos gerados")

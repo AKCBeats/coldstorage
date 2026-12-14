@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "coldstorage:block/sealed_slab"
+    },
+    "type=top": {
+      "model": "coldstorage:block/sealed_slab_top"
+    },
+    "type=double": {
+      "model": "coldstorage:block/sealed_block"
+    }
+  }
+}

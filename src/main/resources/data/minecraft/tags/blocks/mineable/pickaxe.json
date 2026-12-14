@@ -2,6 +2,15 @@
   "replace": false,
   "values": [
     "coldstorage:cooler_box",
-    "coldstorage:fridge"
+    "coldstorage:fridge",
+    "coldstorage:sealed_block",
+    "coldstorage:sealed_stairs",
+    "coldstorage:sealed_slab",
+    "coldstorage:sealed_wall",
+    "coldstorage:sealed_door",
+    "coldstorage:energy_conduit",
+    "coldstorage:fluid_conduit",
+    "coldstorage:climatizer_energy",
+    "coldstorage:climatizer_water"
   ]
 }

@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "coldstorage:block/sealed_block"
+    }
+  }
+}
