@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/door_top_left",
+  "textures": {
+    "bottom": "coldstorage:block/coated_door_bottom",
+    "top": "coldstorage:block/coated_door_top"
+  }
+}

@@ -28,18 +28,18 @@ para `side == null` (ver `AbstractColdBlockEntity.getCapability`). Hoppers/pipes
 Sala selada com estantes e climatizadores. Tudo abaixo ainda e um rascunho para teste.
 
 **Construcao** (receitas provisorias):
-- Pedregulho revestido = pedregulho + 2 argila (item intermediario) -> **forno** -> **Bloco Selado** (parede).
-- Porta revestida = porta de madeira + 4 argila -> **forno** -> **Porta Selada** (so sela quando FECHADA).
+- Pedregulho revestido = pedregulho + 2 argila (**bloco colocavel, mas NAO sela**) -> **forno** -> **Bloco Selado** (parede).
+- Porta revestida = porta de madeira + 4 argila (**colocavel, mas NAO sela**) -> **forno** -> **Porta Selada** (so sela quando FECHADA).
 - **Passagem de Energia** = bloco selado + redstone. **Passagem de Fluido** = bloco selado + balde vazio.
   Ambas contam como parede e repassam energia/fluido para o bloco do lado OPOSTO (cabos/canos de outros mods ligam nelas).
 - Escada, laje e muro selados: decoracao, **nao** selam a sala.
 
 **Regras da sala:** a varredura parte da estante. Tudo que encosta no interior precisa ser parede selada
 (bloco selado, porta fechada, passagens). Qualquer outro bloco cubico (pedra, terra, madeira...) conta como defeito
-e a mensagem mostra a coordenada do vazamento. Blocos nao-cubicos (tochas, escadas, lajes...) sao tratados como interior,
+e a mensagem mostra a coordenada do vazamento. Isso inclui o pedregulho e a porta CRUOS (nao cozidos). Blocos nao-cubicos (tochas, escadas, lajes...) sao tratados como interior,
 entao um buraco coberto por uma laje continua vazando. Limites na config (`maxVolume`, `maxSpan`).
 
-**Estante:** so pode ser colocada dentro de sala valida. 6 vaos (2 prateleiras x 3), itens visiveis, aceita qualquer
+**Estante:** so pode ser colocada dentro de sala valida. 4 vaos (2 prateleiras x 2), meio bloco de profundidade, itens visiveis, aceita qualquer
 comida (itens comestiveis + tag `coldstorage:shelf_food`). Clique na FRENTE: com comida na mao coloca no vao mirado;
 de mao vazia pega a pilha (agachado = 1 item). Clique nas OUTRAS faces: mostra o estado da sala e a velocidade do apodrecimento.
 

@@ -18,7 +18,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.items.ItemStackHandler;
 
-/** Desenha os itens guardados dentro da estante (2 prateleiras x 3 vaos). */
+/** Desenha os itens guardados dentro da estante (2 prateleiras x 2 vaos). */
 public class ShelfRenderer implements BlockEntityRenderer<ShelfBlockEntity> {
 
     public ShelfRenderer(BlockEntityRendererProvider.Context context) {
@@ -48,17 +48,18 @@ public class ShelfRenderer implements BlockEntityRenderer<ShelfBlockEntity> {
             ItemStack stack = items.getStackInSlot(slot);
             if (stack.isEmpty()) continue;
 
-            int col = slot % 3;
-            int row = slot / 3;
-            double along = (col - 1) * 0.25D;
-            double x = 0.5D + rx * along + fx * 0.02D;
-            double z = 0.5D + rz * along + fz * 0.02D;
+            int col = slot % 2;
+            int row = slot / 2;
+            double along = (col - 0.5D) * 0.375D;      // dois vaos: -0.1875 e +0.1875 do centro
+            // a estante tem meio bloco de profundidade, encostada no fundo: itens 0.25 "para tras" do centro
+            double x = 0.5D + rx * along - fx * 0.25D;
+            double z = 0.5D + rz * along - fz * 0.25D;
             double y = row == 0 ? 0.28D : 0.72D;
 
             poseStack.pushPose();
             poseStack.translate(x, y, z);
             poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - front.toYRot()));
-            poseStack.scale(0.55F, 0.55F, 0.55F);
+            poseStack.scale(0.6F, 0.6F, 0.6F);
             itemRenderer.renderStatic(stack, ItemDisplayContext.FIXED, light, OverlayTexture.NO_OVERLAY,
                     poseStack, buffer, level, (int) be.getBlockPos().asLong() + slot);
             poseStack.popPose();

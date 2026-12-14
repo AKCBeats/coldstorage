@@ -101,28 +101,29 @@ def run(c):
         tex(f"climatizer_{kind}_front", clim_front(kind, False))
         tex(f"climatizer_{kind}_front_on", clim_front(kind, True))
 
-    def door_tex(half):
+    def door_tex(half, base=BASE, border=MORTAR):
         def f(x, y):
             if x in (0, 15) or (half == "top" and y == 0) or (half == "bottom" and y == 15):
-                return shade(MORTAR, 0)
+                return shade(border, 0)
             if 3 <= x <= 12 and ((half == "top" and 3 <= y <= 14) or (half == "bottom" and 1 <= y <= 12)):
                 edge = x in (3, 12) or y in ((3, 14) if half == "top" else (1, 12))
-                return shade(BASE, -26 if edge else noise(x, y, 5))
+                return shade(base, -26 if edge else noise(x, y, 5))
             if half == "bottom" and x in (13, 14) and y in (6, 7):
                 return (50, 36, 30, 255)
-            return shade(BASE, noise(x, y, 6))
+            return shade(base, noise(x, y, 6))
         return f
     tex("sealed_door_top", door_tex("top"))
     tex("sealed_door_bottom", door_tex("bottom"))
+    RAW, RAW_D = (190, 165, 130), (128, 110, 86)
+    tex("coated_door_top", door_tex("top", RAW, RAW_D))
+    tex("coated_door_bottom", door_tex("bottom", RAW, RAW_D))
 
-    def raw_cobble_item(x, y):
-        if (x, y) in [(0, 0), (15, 0), (0, 15), (15, 15), (1, 0), (0, 1), (14, 0), (15, 1), (0, 14), (1, 15), (15, 14), (14, 15)]:
-            return (0, 0, 0, 0)
+    def raw_cobble(x, y):
         r = random.Random(x * 13 + y * 7)
         if r.random() < 0.38:
             return shade((184, 160, 126), r.randint(-10, 10))     # argila crua
         return shade((124, 124, 124), r.randint(-14, 14))          # pedra
-    tex_item("coated_cobblestone", raw_cobble_item)
+    tex("coated_cobblestone", raw_cobble)
 
     def door_item(col, handle):
         def f(x, y):
@@ -210,32 +211,35 @@ def run(c):
     w(f"{A}/blockstates/sealed_wall.json", {"multipart": multipart})
     item_parent("sealed_wall", f"{MOD}:block/sealed_wall_inventory")
 
-    # porta
-    for half, hname in (("lower", "bottom"), ("upper", "top")):
-        for hinge in ("left", "right"):
-            for op in (False, True):
-                suffix = f"{hname}_{hinge}" + ("_open" if op else "")
-                w(f"{A}/models/block/sealed_door_{suffix}.json", {
-                    "parent": f"minecraft:block/door_{suffix}",
-                    "textures": {"bottom": f"{MOD}:block/sealed_door_bottom", "top": f"{MOD}:block/sealed_door_top"}})
-    variants = {}
-    for facing, base in base_rot.items():
-        for half, hname in (("lower", "bottom"), ("upper", "top")):
+    # bloco de pedregulho cru (colocavel, nao sela)
+    cube_all("coated_cobblestone", "coated_cobblestone")
+    simple_state("coated_cobblestone", "coated_cobblestone")
+    item_parent("coated_cobblestone", f"{MOD}:block/coated_cobblestone")
+
+    # portas (selada e crua usam o mesmo conjunto de modelos/estados)
+    def door_assets(name):
+        for hname in ("bottom", "top"):
             for hinge in ("left", "right"):
                 for op in (False, True):
-                    if not op:
-                        y = base
-                    else:
-                        y = base + 90 if hinge == "left" else base - 90
-                    y %= 360
                     suffix = f"{hname}_{hinge}" + ("_open" if op else "")
-                    v = {"model": f"{MOD}:block/sealed_door_{suffix}"}
-                    if y: v["y"] = y
-                    variants[f"facing={facing},half={half},hinge={hinge},open={'true' if op else 'false'}"] = v
-    w(f"{A}/blockstates/sealed_door.json", {"variants": variants})
-    item_generated("sealed_door")
-    item_generated("coated_door")
-    item_generated("coated_cobblestone")
+                    w(f"{A}/models/block/{name}_{suffix}.json", {
+                        "parent": f"minecraft:block/door_{suffix}",
+                        "textures": {"bottom": f"{MOD}:block/{name}_bottom", "top": f"{MOD}:block/{name}_top"}})
+        variants = {}
+        for facing, base in base_rot.items():
+            for half, hname in (("lower", "bottom"), ("upper", "top")):
+                for hinge in ("left", "right"):
+                    for op in (False, True):
+                        y = base if not op else (base + 90 if hinge == "left" else base - 90)
+                        y %= 360
+                        suffix = f"{hname}_{hinge}" + ("_open" if op else "")
+                        v = {"model": f"{MOD}:block/{name}_{suffix}"}
+                        if y: v["y"] = y
+                        variants[f"facing={facing},half={half},hinge={hinge},open={'true' if op else 'false'}"] = v
+        w(f"{A}/blockstates/{name}.json", {"variants": variants})
+        item_generated(name)
+    door_assets("sealed_door")
+    door_assets("coated_door")
 
     # estante (modelo com elementos: frente aberta no norte)
     def box(f, t):
@@ -245,11 +249,11 @@ def run(c):
         "textures": {"wood": f"{MOD}:block/shelf_wood", "particle": f"{MOD}:block/shelf_wood"},
         "elements": [
             box([0, 0, 14], [16, 16, 16]),   # fundo
-            box([0, 0, 0], [2, 16, 14]),     # lateral esquerda
-            box([14, 0, 0], [16, 16, 14]),   # lateral direita
-            box([2, 0, 0], [14, 2, 14]),     # base
-            box([2, 7, 0], [14, 9, 14]),     # prateleira do meio
-            box([2, 14, 0], [14, 16, 14]),   # topo
+            box([0, 0, 8], [2, 16, 14]),     # lateral esquerda
+            box([14, 0, 8], [16, 16, 14]),   # lateral direita
+            box([2, 0, 8], [14, 2, 14]),     # base
+            box([2, 7, 8], [14, 9, 14]),     # prateleira do meio
+            box([2, 14, 8], [14, 16, 14]),   # topo
         ]})
     w(f"{A}/blockstates/shelf.json", {"variants": {
         f"facing={f}": ({"model": f"{MOD}:block/shelf", "y": y} if y else {"model": f"{MOD}:block/shelf"})
@@ -281,7 +285,7 @@ def run(c):
                        "entries": [{"type": "minecraft:item", "name": f"{MOD}:{name}"}],
                        "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
     for n in ("sealed_block", "sealed_stairs", "sealed_wall", "energy_conduit", "fluid_conduit",
-              "shelf", "climatizer_energy", "climatizer_water"):
+              "shelf", "climatizer_energy", "climatizer_water", "coated_cobblestone"):
         self_drop(n)
     w(f"{D}/loot_tables/blocks/sealed_slab.json", {
         "type": "minecraft:block",
@@ -292,13 +296,14 @@ def run(c):
                  "conditions": [{"condition": "minecraft:block_state_property", "block": f"{MOD}:sealed_slab",
                                  "properties": {"type": "double"}}]},
                 {"function": "minecraft:explosion_decay"}]}]}]})
-    w(f"{D}/loot_tables/blocks/sealed_door.json", {
-        "type": "minecraft:block",
-        "pools": [{"rolls": 1.0, "bonus_rolls": 0.0,
-                   "entries": [{"type": "minecraft:item", "name": f"{MOD}:sealed_door",
-                                "conditions": [{"condition": "minecraft:block_state_property",
-                                                "block": f"{MOD}:sealed_door", "properties": {"half": "lower"}}]}],
-                   "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
+    for dn in ("sealed_door", "coated_door"):
+        w(f"{D}/loot_tables/blocks/{dn}.json", {
+            "type": "minecraft:block",
+            "pools": [{"rolls": 1.0, "bonus_rolls": 0.0,
+                       "entries": [{"type": "minecraft:item", "name": f"{MOD}:{dn}",
+                                    "conditions": [{"condition": "minecraft:block_state_property",
+                                                    "block": f"{MOD}:{dn}", "properties": {"half": "lower"}}]}],
+                       "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
 
     # ------------------------------------------------------------------ receitas (RASCUNHOS: serao revisadas)
     def i(x): return {"item": x}
@@ -346,10 +351,11 @@ def run(c):
     w(f"{R}/data/minecraft/tags/blocks/stairs.json", {"replace": False, "values": [f"{MOD}:sealed_stairs"]})
     w(f"{R}/data/minecraft/tags/blocks/slabs.json", {"replace": False, "values": [f"{MOD}:sealed_slab"]})
     w(f"{R}/data/minecraft/tags/blocks/walls.json", {"replace": False, "values": [f"{MOD}:sealed_wall"]})
-    w(f"{R}/data/minecraft/tags/blocks/doors.json", {"replace": False, "values": [f"{MOD}:sealed_door"]})
+    w(f"{R}/data/minecraft/tags/blocks/doors.json", {"replace": False, "values": [f"{MOD}:sealed_door", f"{MOD}:coated_door"]})
     w(f"{D}/tags/items/shelf_food.json", {"replace": False, "values": ["minecraft:cake"]})
     c["pickaxe"].extend([f"{MOD}:sealed_block", f"{MOD}:sealed_stairs", f"{MOD}:sealed_slab", f"{MOD}:sealed_wall",
                          f"{MOD}:sealed_door", f"{MOD}:energy_conduit", f"{MOD}:fluid_conduit",
+                         f"{MOD}:coated_cobblestone", f"{MOD}:coated_door",
                          f"{MOD}:climatizer_energy", f"{MOD}:climatizer_water"])
 
     # ------------------------------------------------------------------ lang
@@ -364,8 +370,8 @@ def run(c):
         f"block.{MOD}.shelf": "Cellar Shelf",
         f"block.{MOD}.climatizer_energy": "Electric Climatizer",
         f"block.{MOD}.climatizer_water": "Water Climatizer",
-        f"item.{MOD}.coated_cobblestone": "Clay-Coated Cobblestone",
-        f"item.{MOD}.coated_door": "Clay-Coated Door",
+        f"block.{MOD}.coated_cobblestone": "Clay-Coated Cobblestone",
+        f"block.{MOD}.coated_door": "Clay-Coated Door",
         f"message.{MOD}.room.ok": "Sealed room",
         f"message.{MOD}.room.unloaded": "Room extends into unloaded chunks",
         f"message.{MOD}.room.door_open": "A sealed door is open",
@@ -392,8 +398,8 @@ def run(c):
         f"block.{MOD}.shelf": "Estante de Adega",
         f"block.{MOD}.climatizer_energy": "Climatizador Elétrico",
         f"block.{MOD}.climatizer_water": "Climatizador a Água",
-        f"item.{MOD}.coated_cobblestone": "Pedregulho Revestido de Argila",
-        f"item.{MOD}.coated_door": "Porta Revestida de Argila",
+        f"block.{MOD}.coated_cobblestone": "Pedregulho Revestido de Argila",
+        f"block.{MOD}.coated_door": "Porta Revestida de Argila",
         f"message.{MOD}.room.ok": "Sala selada",
         f"message.{MOD}.room.unloaded": "A sala se estende por chunks não carregados",
         f"message.{MOD}.room.door_open": "Uma porta selada está aberta",

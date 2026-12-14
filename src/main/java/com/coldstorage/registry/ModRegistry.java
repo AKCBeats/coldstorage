@@ -1,6 +1,7 @@
 package com.coldstorage.registry;
 
 import com.coldstorage.ColdStorage;
+import com.coldstorage.block.CoatedDoorBlock;
 import com.coldstorage.block.CoolerBoxBlock;
 import com.coldstorage.block.EnergyClimatizerBlock;
 import com.coldstorage.block.EnergyConduitBlock;
@@ -87,11 +88,19 @@ public final class ModRegistry {
     // =====================================================================
     //  Adega: materiais de construcao
     // =====================================================================
-    /** Intermediarios (nao colocaveis): vao ao forno para virar o bloco / a porta selados. */
-    public static final RegistryObject<Item> COATED_COBBLESTONE = ITEMS.register("coated_cobblestone",
-            () -> new Item(new Item.Properties()));
-    public static final RegistryObject<Item> COATED_DOOR = ITEMS.register("coated_door",
-            () -> new Item(new Item.Properties()));
+    /**
+     * Intermediarios CRUS: podem ser colocados no mundo, mas NAO selam a sala.
+     * Os itens vao ao forno para virar o bloco / a porta selados.
+     */
+    public static final RegistryObject<Block> COATED_COBBLESTONE = blockWithItem("coated_cobblestone",
+            () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.CLAY)
+                    .strength(1.5F, 3.0F).sound(SoundType.GRAVEL)));
+
+    public static final RegistryObject<Block> COATED_DOOR = BLOCKS.register("coated_door",
+            () -> new CoatedDoorBlock(BlockBehaviour.Properties.of().mapColor(MapColor.CLAY)
+                    .strength(2.0F).sound(SoundType.GRAVEL).noOcclusion().pushReaction(PushReaction.DESTROY)));
+    public static final RegistryObject<Item> COATED_DOOR_ITEM = ITEMS.register("coated_door",
+            () -> new DoubleHighBlockItem(COATED_DOOR.get(), new Item.Properties()));
 
     public static final RegistryObject<Block> SEALED_BLOCK = blockWithItem("sealed_block",
             () -> new SealedBlock(sealedProps()));

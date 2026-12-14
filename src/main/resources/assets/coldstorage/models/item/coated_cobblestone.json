@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "coldstorage:item/coated_cobblestone"
-  }
+  "parent": "coldstorage:block/coated_cobblestone"
 }

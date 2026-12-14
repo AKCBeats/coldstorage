@@ -10,6 +10,8 @@
     "coldstorage:sealed_door",
     "coldstorage:energy_conduit",
     "coldstorage:fluid_conduit",
+    "coldstorage:coated_cobblestone",
+    "coldstorage:coated_door",
     "coldstorage:climatizer_energy",
     "coldstorage:climatizer_water"
   ]

@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "coldstorage:sealed_door"
+    "coldstorage:sealed_door",
+    "coldstorage:coated_door"
   ]
 }

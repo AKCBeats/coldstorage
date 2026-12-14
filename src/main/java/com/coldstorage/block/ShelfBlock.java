@@ -15,6 +15,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
@@ -26,17 +27,25 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.items.ItemStackHandler;
 
 import javax.annotation.Nullable;
 
 /**
- * Estante da adega: 2 prateleiras x 3 vaos = 6 slots, itens visiveis.
+ * Estante da adega: 2 prateleiras x 2 vaos = 4 slots, itens visiveis, profundidade de meio bloco.
  * So pode ser colocada dentro de uma sala selada valida.
  * Clique na FRENTE = mexe no vao mirado; clique em outra face = mostra o estado da sala.
  */
 public class ShelfBlock extends ModEntityBlock {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
+
+    // Meio bloco de profundidade, encostada no "fundo" (lado oposto a frente).
+    private static final VoxelShape SHAPE_NORTH = Block.box(0, 0, 8, 16, 16, 16);
+    private static final VoxelShape SHAPE_SOUTH = Block.box(0, 0, 0, 16, 16, 8);
+    private static final VoxelShape SHAPE_EAST = Block.box(0, 0, 0, 8, 16, 16);
+    private static final VoxelShape SHAPE_WEST = Block.box(8, 0, 0, 16, 16, 16);
 
     public ShelfBlock(Properties properties) {
         super(properties);
@@ -46,6 +55,16 @@ public class ShelfBlock extends ModEntityBlock {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING);
+    }
+
+    @Override
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return switch (state.getValue(FACING)) {
+            case NORTH -> SHAPE_NORTH;
+            case SOUTH -> SHAPE_SOUTH;
+            case EAST -> SHAPE_EAST;
+            default -> SHAPE_WEST;
+        };
     }
 
     @Nullable
@@ -132,8 +151,8 @@ public class ShelfBlock extends ModEntityBlock {
     }
 
     /**
-     * Converte o ponto clicado na frente da estante em um indice de vao (0..5):
-     * linha 0 = prateleira de baixo, 1 = de cima; coluna 0..2 da ESQUERDA para a DIREITA de quem olha.
+     * Converte o ponto clicado na frente da estante em um indice de vao (0..3):
+     * linha 0 = prateleira de baixo, 1 = de cima; coluna 0..1 da ESQUERDA para a DIREITA de quem olha.
      * (O renderizador usa a mesma convencao.)
      */
     private static int slotAt(Direction front, Vec3 location, BlockPos pos) {
@@ -146,9 +165,9 @@ public class ShelfBlock extends ModEntityBlock {
             case EAST -> 1.0D - rz;
             default -> rz;           // WEST
         };
-        int col = Mth.clamp((int) (u * 3.0D), 0, 2);
+        int col = Mth.clamp((int) (u * 2.0D), 0, 1);
         int row = ry >= 0.5D ? 1 : 0;
-        return row * 3 + col;
+        return row * 2 + col;
     }
 
     @Override

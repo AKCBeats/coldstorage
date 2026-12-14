@@ -1,6 +1,7 @@
 package com.coldstorage.room;
 
 import com.coldstorage.block.AbstractClimatizerBlock;
+import com.coldstorage.block.CoatedDoorBlock;
 import com.coldstorage.block.RoomSealing;
 import com.coldstorage.block.SealedDoorBlock;
 import com.coldstorage.block.ShelfBlock;
@@ -70,6 +71,12 @@ public final class RoomScanner {
                         return RoomInfo.invalid(Component.translatable("message.coldstorage.room.door_open"));
                     }
                     continue;
+                }
+
+                // 1b) Porta revestida CRUA (nao cozida): nao sela, conta como defeito na parede
+                if (state.getBlock() instanceof CoatedDoorBlock) {
+                    return RoomInfo.invalid(Component.translatable("message.coldstorage.room.leak",
+                            next.getX(), next.getY(), next.getZ()));
                 }
 
                 // 2) Interior? (ar, aparelhos nossos, blocos nao-cubicos)
