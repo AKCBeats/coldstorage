@@ -94,7 +94,7 @@ public final class ModRegistry {
      */
     public static final RegistryObject<Block> COATED_COBBLESTONE = blockWithItem("coated_cobblestone",
             () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.CLAY)
-                    .strength(1.5F, 3.0F).sound(SoundType.GRAVEL)));
+                    .strength(1.5F, 3.0F).sound(SoundType.STONE)));
 
     public static final RegistryObject<Block> COATED_DOOR = BLOCKS.register("coated_door",
             () -> new CoatedDoorBlock(BlockBehaviour.Properties.of().mapColor(MapColor.CLAY)
