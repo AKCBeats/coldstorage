@@ -23,6 +23,8 @@ public final class ClientSetup {
         event.enqueueWork(() -> {
             MenuScreens.register(ModRegistry.COOLER_BOX_MENU.get(), CoolerBoxScreen::new);
             MenuScreens.register(ModRegistry.FRIDGE_MENU.get(), FridgeScreen::new);
+            MenuScreens.register(ModRegistry.ENERGY_CLIMATIZER_MENU.get(), EnergyClimatizerScreen::new);
+            MenuScreens.register(ModRegistry.WATER_CLIMATIZER_MENU.get(), WaterClimatizerScreen::new);
         });
     }
 }

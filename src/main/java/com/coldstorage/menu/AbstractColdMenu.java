@@ -15,57 +15,54 @@ import net.minecraftforge.items.SlotItemHandler;
 import javax.annotation.Nullable;
 
 /**
- * Layout comum (largura 176): faixa de 36 px no topo (gelo/barra/energia), "rows" linhas de
- * armazenamento, depois o inventario do jogador. A altura da janela depende de "rows".
+ * Layout comum (largura 176): faixa de "topHeight" px no topo (barras, textos, slots especiais),
+ * "rows" linhas de armazenamento e depois o inventario do jogador.
  * Os slots do bloco vem primeiro (indices 0..containerSlots-1).
  */
 public abstract class AbstractColdMenu extends AbstractContainerMenu {
     public static final int STORAGE_X = 8;
-    public static final int STORAGE_Y = 54;
 
     protected final ContainerLevelAccess access;
     protected final ContainerData data;
     protected final int containerSlots;
     protected final int rows;
+    protected final int topHeight;
 
     protected AbstractColdMenu(@Nullable MenuType<?> type, int id, ContainerData data,
-                               ContainerLevelAccess access, int containerSlots, int rows) {
+                               ContainerLevelAccess access, int containerSlots, int rows, int topHeight) {
         super(type, id);
         this.access = access;
         this.data = data;
         this.containerSlots = containerSlots;
         this.rows = rows;
+        this.topHeight = topHeight;
         addDataSlots(data);
     }
 
-    public static int playerInvY(int rows) {
-        return STORAGE_Y + rows * 18 + 13;
-    }
-
-    public static int imageHeightFor(int rows) {
-        return playerInvY(rows) + 58 + 25; // +58 = hotbar, +25 = margem inferior
+    public int getStorageY() {
+        return 18 + topHeight;
     }
 
     public int getPlayerInvY() {
-        return playerInvY(rows);
+        return getStorageY() + rows * 18 + 13;
     }
 
     public int getImageHeight() {
-        return imageHeightFor(rows);
+        return getPlayerInvY() + 58 + 25; // +58 = hotbar, +25 = margem inferior
     }
 
-    /** Chamado pela subclasse depois de adicionar os slots especiais (ex.: gelo). */
+    /** Grade de armazenamento (rows x 9). */
     protected void addStorageGrid(IItemHandler handler, int firstIndex) {
         for (int row = 0; row < rows; row++) {
             for (int col = 0; col < 9; col++) {
                 addSlot(new SlotItemHandler(handler, firstIndex + col + row * 9,
-                        STORAGE_X + col * 18, STORAGE_Y + row * 18));
+                        STORAGE_X + col * 18, getStorageY() + row * 18));
             }
         }
     }
 
     protected void addPlayerSlots(Inventory playerInv) {
-        int invY = playerInvY(rows);
+        int invY = getPlayerInvY();
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
                 addSlot(new Slot(playerInv, col + row * 9 + 9, 8 + col * 18, invY + row * 18));
@@ -94,7 +91,7 @@ public abstract class AbstractColdMenu extends AbstractContainerMenu {
                     return ItemStack.EMPTY;
                 }
             } else {
-                // jogador -> bloco (o slot de gelo recusa o que nao for gelo; mayPlace cuida disso)
+                // jogador -> bloco (cada Slot recusa o que nao pode receber; mayPlace cuida disso)
                 if (!moveItemStackTo(stack, 0, containerSlots, false)) {
                     return ItemStack.EMPTY;
                 }

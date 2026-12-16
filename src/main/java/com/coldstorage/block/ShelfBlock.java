@@ -73,12 +73,7 @@ public class ShelfBlock extends ModEntityBlock {
         Level level = context.getLevel();
         RoomInfo info = RoomScanner.scan(level, context.getClickedPos());
         if (!info.valid()) {
-            Player player = context.getPlayer();
-            if (player != null && !level.isClientSide) {
-                player.displayClientMessage(
-                        Component.translatable("message.coldstorage.shelf.invalid_place", info.message()), true);
-            }
-            return null;
+            return null; // fora de uma sala selada: simplesmente nao coloca (sem aviso na tela)
         }
         return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
     }

@@ -2,6 +2,7 @@ package com.coldstorage.blockentity;
 
 import com.coldstorage.registry.ModRegistry;
 import com.coldstorage.room.RoomInfo;
+import com.coldstorage.room.RoomReport;
 import com.coldstorage.room.RoomScanner;
 import com.coldstorage.config.ColdConfig;
 import com.coldstorage.util.FoodRules;
@@ -109,12 +110,7 @@ public class ShelfBlockEntity extends BlockEntity {
     /** Mensagem de estado (clique nas laterais/costas da estante). Faz uma varredura nova. */
     public Component infoMessage() {
         if (level == null) return Component.empty();
-        RoomInfo info = RoomScanner.scan(level, worldPosition);
-        if (!info.valid()) {
-            return Component.translatable("message.coldstorage.shelf.info_invalid", info.message());
-        }
-        long percent = Math.round(RoomScanner.factorFor(info) * 100.0D);
-        return Component.translatable("message.coldstorage.shelf.info", percent);
+        return RoomReport.describe(RoomScanner.scan(level, worldPosition));
     }
 
     private boolean hiddenFromSpoiled() {

@@ -10,6 +10,7 @@ import com.coldstorage.block.FridgeBlock;
 import com.coldstorage.block.SealedBlock;
 import com.coldstorage.block.SealedDoorBlock;
 import com.coldstorage.block.ShelfBlock;
+import com.coldstorage.block.ThermometerBlock;
 import com.coldstorage.block.WaterClimatizerBlock;
 import com.coldstorage.blockentity.CoolerBoxBlockEntity;
 import com.coldstorage.blockentity.EnergyClimatizerBlockEntity;
@@ -18,9 +19,12 @@ import com.coldstorage.blockentity.FluidConduitBlockEntity;
 import com.coldstorage.blockentity.FridgeBlockEntity;
 import com.coldstorage.blockentity.FridgePartBlockEntity;
 import com.coldstorage.blockentity.ShelfBlockEntity;
+import com.coldstorage.blockentity.ThermometerBlockEntity;
 import com.coldstorage.blockentity.WaterClimatizerBlockEntity;
 import com.coldstorage.menu.CoolerBoxMenu;
+import com.coldstorage.menu.EnergyClimatizerMenu;
 import com.coldstorage.menu.FridgeMenu;
+import com.coldstorage.menu.WaterClimatizerMenu;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.flag.FeatureFlags;
@@ -138,6 +142,15 @@ public final class ModRegistry {
             () -> new WaterClimatizerBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE)
                     .strength(3.0F).sound(SoundType.METAL)));
 
+    /** Melhoria de eficiencia: reduz o consumo do climatizador eletrico (ate 3 por climatizador). */
+    public static final RegistryObject<Item> EFFICIENCY_UPGRADE = ITEMS.register("efficiency_upgrade",
+            () -> new Item(new Item.Properties().stacksTo(16)));
+
+    /** Termometro de parede: azul = sala selada, vermelho = nao selada. */
+    public static final RegistryObject<Block> THERMOMETER = blockWithItem("thermometer",
+            () -> new ThermometerBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL)
+                    .strength(0.5F).sound(SoundType.METAL).noCollission().pushReaction(PushReaction.DESTROY)));
+
     // =====================================================================
     //  Block entities
     // =====================================================================
@@ -174,6 +187,10 @@ public final class ModRegistry {
             BLOCK_ENTITIES.register("fluid_conduit",
                     () -> BlockEntityType.Builder.of(FluidConduitBlockEntity::new, FLUID_CONDUIT.get()).build(null));
 
+    public static final RegistryObject<BlockEntityType<ThermometerBlockEntity>> THERMOMETER_BE =
+            BLOCK_ENTITIES.register("thermometer",
+                    () -> BlockEntityType.Builder.of(ThermometerBlockEntity::new, THERMOMETER.get()).build(null));
+
     // =====================================================================
     //  Menus
     // =====================================================================
@@ -182,6 +199,14 @@ public final class ModRegistry {
 
     public static final RegistryObject<MenuType<FridgeMenu>> FRIDGE_MENU = MENUS.register("fridge",
             () -> new MenuType<>(FridgeMenu::new, FeatureFlags.DEFAULT_FLAGS));
+
+    public static final RegistryObject<MenuType<EnergyClimatizerMenu>> ENERGY_CLIMATIZER_MENU =
+            MENUS.register("climatizer_energy",
+                    () -> new MenuType<>(EnergyClimatizerMenu::new, FeatureFlags.DEFAULT_FLAGS));
+
+    public static final RegistryObject<MenuType<WaterClimatizerMenu>> WATER_CLIMATIZER_MENU =
+            MENUS.register("climatizer_water",
+                    () -> new MenuType<>(WaterClimatizerMenu::new, FeatureFlags.DEFAULT_FLAGS));
 
     // =====================================================================
     //  Aba criativa (lista todos os itens registrados, na ordem de registro)

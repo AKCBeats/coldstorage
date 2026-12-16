@@ -33,6 +33,8 @@ public final class ColdConfig {
     public static final ForgeConfigSpec.IntValue ENERGY_CLIMATIZER_FE_PER_TICK;
     public static final ForgeConfigSpec.IntValue ENERGY_CLIMATIZER_CAPACITY;
     public static final ForgeConfigSpec.IntValue ENERGY_CLIMATIZER_MAX_RECEIVE;
+    public static final ForgeConfigSpec.IntValue ENERGY_UPGRADE_REDUCTION_PERCENT;
+    public static final ForgeConfigSpec.IntValue THERMOMETER_SCAN_INTERVAL;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -82,6 +84,11 @@ public final class ColdConfig {
                 .defineInRange("energyClimatizerCapacity", 10_000, 1, Integer.MAX_VALUE);
         ENERGY_CLIMATIZER_MAX_RECEIVE = b.comment("Maximo de FE aceito por insercao no climatizador eletrico.")
                 .defineInRange("energyClimatizerMaxReceive", 500, 1, Integer.MAX_VALUE);
+        ENERGY_UPGRADE_REDUCTION_PERCENT = b.comment("Quanto CADA melhoria de eficiencia instalada (ate 3) reduz o consumo do climatizador eletrico, em %.",
+                        "O consumo nunca cai abaixo de 1 FE/tick.")
+                .defineInRange("energyUpgradeReductionPercent", 20, 1, 30);
+        THERMOMETER_SCAN_INTERVAL = b.comment("De quantos em quantos ticks o termometro reavalia a sala (e troca a cor). 40 = 2 segundos.")
+                .defineInRange("thermometerScanIntervalTicks", 40, 10, 1_200);
         b.pop();
 
         SPEC = b.build();

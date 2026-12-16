@@ -43,11 +43,19 @@ entao um buraco coberto por uma laje continua vazando. Limites na config (`maxVo
 comida (itens comestiveis + tag `coldstorage:shelf_food`). Clique na FRENTE: com comida na mao coloca no vao mirado;
 de mao vazia pega a pilha (agachado = 1 item). Clique nas OUTRAS faces: mostra o estado da sala e a velocidade do apodrecimento.
 
-**Climatizadores** (dentro da sala; clique para ver o estado):
+**Climatizadores** (dentro da sala; clique com a mao vazia para abrir a interface):
 - **Eletrico:** gasta FE por tick -> comida 3x mais lenta (fator 0.3333).
 - **A agua:** tanque de 8000 mB (balde ou cano pela Passagem de Fluido) -> comida 2x mais lenta (fator 0.5).
+- **Interface do eletrico:** barra de energia, reserva de tempo ("gelando por mais X"), consumo atual e **3 slots de Melhoria de Eficiencia**
+  (cada uma reduz o consumo em 20%, configuravel; minimo 1 FE/tick).
+- **Interface da agua:** nivel do tanque, reserva de tempo, **slot de entrada** (balde de agua ou qualquer item com agua; esvazia no tanque
+  quando couber) e **slot de saida** (balde vazio). Clicar no bloco com um balde na mao tambem enche direto.
 - Com os dois ligados vale o melhor. Os fatores e consumos estao em `config/coldstorage-common.toml` (secao `cellar`).
 - **Sala sem climatizador:** por padrao NAO muda a velocidade (`roomOnlyFactor = 1.0`). Ajuste na config se quiser um bonus.
+
+**Termometro de Adega:** item de PAREDE (so em faces laterais; coloque por DENTRO da sala). A cor muda sozinha:
+**azul/frio = sala selada**, **vermelho/quente = sala nao selada**. Clique direito mostra na tela: se esta selada (ou a coordenada do vazamento),
+a velocidade do apodrecimento e por quanto tempo o climatizador ainda aguenta. A estante nao mostra mais aviso ao tentar colocar fora da sala.
 
 **Como o efeito funciona:** a estante calcula o fator da sala e, quando o Spoiled a consulta, se "esconde" em parte das
 varreduras (proporcao 1 - fator). O Spoiled consulta a estante DUAS vezes por varredura; por isso a decisao e tomada
@@ -56,9 +64,9 @@ uma vez por tick (senao o fator viraria fator^2). So blocos deste mod ganham o b
 **Roteiro de teste da adega:**
 1. Monte uma sala pequena (ex.: 3x3x3 por dentro) toda de blocos selados, com porta selada.
 2. Segure uma estante e tente coloca-la FORA da sala (deve recusar) e DENTRO (deve aceitar).
-3. Clique numa lateral da estante: "Sala selada - ... 100% da velocidade normal".
-4. Coloque o Climatizador Eletrico dentro, ligue energia (gerador/cabo de outro mod): em ate ~5 s a estante mostra 33%.
-5. Coloque o Climatizador a Agua, encha com baldes: 50%. Com os dois: 33%.
+3. Pendure um Termometro de Adega na parede por dentro: deve ficar azul. Troque um bloco por pedra: deve ficar vermelho. Clique nele para ver a mensagem.
+4. Coloque o Climatizador Eletrico dentro, ligue energia (gerador/cabo de outro mod) e abra a interface (barra de energia, tempo restante). Teste as Melhorias de Eficiencia: o consumo cai. O termometro passa a mostrar 33% e o tempo de resfriamento.
+5. Climatizador a Agua: ponha um balde de agua no slot de entrada (o balde vazio sai no slot ao lado); o termometro mostra 50%. Com os dois: 33%.
 6. Abra a porta, troque uma parede por pedra, ou ponha uma laje no lugar de um bloco: a sala deve ficar invalida (100%).
 7. Passagem de Energia numa parede: cabo por fora, climatizador encostado por dentro (ou cabo dentro).
 8. Compare a comida (tooltip do Spoiled) na estante com a do bau no mesmo tempo.

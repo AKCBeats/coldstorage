@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "coldstorage:item/efficiency_upgrade"
+  }
+}

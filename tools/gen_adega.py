@@ -138,6 +138,55 @@ def run(c):
     tex_item("coated_door", door_item((190, 165, 130), False))
     tex_item("sealed_door", door_item(BASE, True))
 
+    # termometro de parede: arte em x 5..10, y 1..14 (o resto e moldura)
+    FRAME = (70, 74, 84)
+    def thermo(hot):
+        liquid = (222, 52, 40) if hot else (62, 132, 232)
+        def f(x, y):
+            if not (5 <= x <= 10 and 1 <= y <= 14):
+                return shade(FRAME, 0)
+            if x in (5, 10) or y in (1, 14):
+                return (110, 116, 126, 255)                       # borda da placa
+            if x in (7, 8) and 2 <= y <= 9:                       # tubo de vidro
+                top = 3 if hot else 7                             # quente = coluna alta, frio = baixa
+                return liquid + (255,) if y >= top else (236, 241, 246, 255)
+            if 6 <= x <= 9 and 10 <= y <= 13 and not (x in (6, 9) and y in (10, 13)):
+                return liquid + (255,)                            # bulbo
+            if x == 6 and y in (3, 5, 7):
+                return (80, 80, 92, 255)                          # marcas de escala
+            return (212, 216, 222, 255)
+        return f
+    tex("thermometer_hot", thermo(True))
+    tex("thermometer_cold", thermo(False))
+
+    def thermo_icon(x, y):
+        if x in (7, 8) and 1 <= y <= 9:
+            return (62, 132, 232, 255) if y >= 4 else (236, 241, 246, 255)
+        if 5 <= x <= 10 and 9 <= y <= 14 and not (x in (5, 10) and y in (9, 14)):
+            return (62, 132, 232, 255)
+        if x in (6, 9) and 0 <= y <= 9:
+            return (90, 96, 108, 255)
+        if y == 0 and x in (7, 8):
+            return (90, 96, 108, 255)
+        if x in (4, 11) and 10 <= y <= 13:
+            return (90, 96, 108, 255)
+        if y == 15 and x in (6, 7, 8, 9):
+            return (90, 96, 108, 255)
+        return (0, 0, 0, 0)
+    tex_item("thermometer", thermo_icon)
+
+    def upgrade_icon(x, y):
+        if 2 <= x <= 13 and 3 <= y <= 12:
+            if x in (2, 13) or y in (3, 12):
+                return (24, 90, 50, 255)
+            if 5 <= x <= 10 and 5 <= y <= 10:
+                return (40, 44, 52, 255) if (x, y) != (7, 7) else (120, 230, 150, 255)
+            return shade((46, 150, 86), noise(x, y, 8) // 3)
+        if y in (4, 6, 9, 11) and x in (0, 1, 14, 15):
+            return (230, 190, 70, 255)                            # pinos dourados
+        return (0, 0, 0, 0)
+    tex_item("efficiency_upgrade", upgrade_icon)
+
     # ------------------------------------------------------------------ modelos / blockstates
     def cube_all(name, texname):
         w(f"{A}/models/block/{name}.json", {"parent": "minecraft:block/cube_all",
@@ -277,6 +326,27 @@ def run(c):
         w(f"{A}/blockstates/climatizer_{kind}.json", {"variants": variants})
         item_parent(f"climatizer_{kind}", f"{MOD}:block/climatizer_{kind}")
 
+    # termometro: placa fina (6x14x2) presa na parede; a frente (norte) mostra a arte da textura
+    def thermo_model(name, texname):
+        t = f"{MOD}:block/{texname}"
+        side = {"uv": [0, 0, 2, 2], "texture": "#t"}
+        w(f"{A}/models/block/{name}.json", {
+            "textures": {"t": t, "particle": t},
+            "elements": [{"from": [5, 1, 14], "to": [11, 15, 16], "faces": {
+                "north": {"uv": [5, 1, 11, 15], "texture": "#t"},
+                "south": side, "east": side, "west": side, "up": side, "down": side}}]})
+    thermo_model("thermometer_hot", "thermometer_hot")
+    thermo_model("thermometer_cold", "thermometer_cold")
+    variants = {}
+    for sealed in (False, True):
+        for facing, y in ROT.items():
+            v = {"model": f"{MOD}:block/thermometer_" + ("cold" if sealed else "hot")}
+            if y: v["y"] = y
+            variants[f"facing={facing},sealed={'true' if sealed else 'false'}"] = v
+    w(f"{A}/blockstates/thermometer.json", {"variants": variants})
+    item_generated("thermometer")
+    item_generated("efficiency_upgrade")
+
     # ------------------------------------------------------------------ loot tables
     def self_drop(name):
         w(f"{D}/loot_tables/blocks/{name}.json", {
@@ -285,7 +355,7 @@ def run(c):
                        "entries": [{"type": "minecraft:item", "name": f"{MOD}:{name}"}],
                        "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
     for n in ("sealed_block", "sealed_stairs", "sealed_wall", "energy_conduit", "fluid_conduit",
-              "shelf", "climatizer_energy", "climatizer_water", "coated_cobblestone"):
+              "shelf", "climatizer_energy", "climatizer_water", "coated_cobblestone", "thermometer"):
         self_drop(n)
     w(f"{D}/loot_tables/blocks/sealed_slab.json", {
         "type": "minecraft:block",
@@ -346,6 +416,13 @@ def run(c):
     shaped("climatizer_water", ["ISI", "SCS", "ISI"],
            {"I": i("minecraft:iron_ingot"), "S": i(S), "C": i("minecraft:cauldron")}, f"{MOD}:climatizer_water")
 
+    shaped("thermometer", ["G", "R", "I"],
+           {"G": i("minecraft:glass_pane"), "R": i("minecraft:redstone"), "I": i("minecraft:iron_ingot")},
+           f"{MOD}:thermometer")
+    shaped("efficiency_upgrade", ["RIR", "IGI", "RIR"],
+           {"R": i("minecraft:redstone"), "I": i("minecraft:iron_ingot"), "G": i("minecraft:gold_ingot")},
+           f"{MOD}:efficiency_upgrade")
+
     # ------------------------------------------------------------------ tags
     w(f"{R}/data/minecraft/tags/blocks/mineable/axe.json", {"replace": False, "values": [f"{MOD}:shelf"]})
     w(f"{R}/data/minecraft/tags/blocks/stairs.json", {"replace": False, "values": [f"{MOD}:sealed_stairs"]})
@@ -377,15 +454,21 @@ def run(c):
         f"message.{MOD}.room.door_open": "A sealed door is open",
         f"message.{MOD}.room.leak": "Wall is not sealed at %s %s %s",
         f"message.{MOD}.room.too_big": "Room is too big or not closed",
-        f"message.{MOD}.shelf.invalid_place": "Shelves only go inside a sealed room: %s",
         f"message.{MOD}.shelf.only_food": "Only food goes on the shelf",
         f"message.{MOD}.shelf.slot_busy": "That spot already holds something else",
-        f"message.{MOD}.shelf.info": "Sealed room - food spoils at %s%% of normal speed",
-        f"message.{MOD}.shelf.info_invalid": "Room is not valid: %s",
-        f"message.{MOD}.climatizer.on": "running",
-        f"message.{MOD}.climatizer.off": "off",
-        f"message.{MOD}.climatizer.energy": "Electric Climatizer: %s / %s FE (%s)",
-        f"message.{MOD}.climatizer.water": "Water Climatizer: %s / %s mB (%s)",
+        f"block.{MOD}.thermometer": "Cellar Thermometer",
+        f"item.{MOD}.efficiency_upgrade": "Efficiency Upgrade",
+        f"message.{MOD}.thermometer.sealed": "Sealed room - food spoils at %s%% of normal speed",
+        f"message.{MOD}.thermometer.cooling": " | Cooling for %s more (%s)",
+        f"message.{MOD}.thermometer.no_climatizer": " | no climatizer running",
+        f"message.{MOD}.thermometer.unsealed": "Room NOT sealed: %s",
+        f"gui.{MOD}.climatizer_time": "Reserve: cooling for %s more",
+        f"gui.{MOD}.climatizer_off": "Off",
+        f"gui.{MOD}.upgrades": "Efficiency upgrades",
+        f"gui.{MOD}.consumption_fe": "Draw: %s FE/t",
+        f"gui.{MOD}.consumption_mb": "Draw: ~%s mB/s",
+        f"gui.{MOD}.water_amount": "%s / %s mB",
+        f"gui.{MOD}.bucket": "Bucket",
     })
     c["lang_pt"].update({
         f"block.{MOD}.sealed_block": "Bloco Selado",
@@ -405,13 +488,19 @@ def run(c):
         f"message.{MOD}.room.door_open": "Uma porta selada está aberta",
         f"message.{MOD}.room.leak": "Parede não selada em %s %s %s",
         f"message.{MOD}.room.too_big": "A sala é grande demais ou não está fechada",
-        f"message.{MOD}.shelf.invalid_place": "Estantes só vão dentro de uma sala selada: %s",
         f"message.{MOD}.shelf.only_food": "Só comida vai na estante",
         f"message.{MOD}.shelf.slot_busy": "Esse vão já tem outro item",
-        f"message.{MOD}.shelf.info": "Sala selada - a comida apodrece a %s%% da velocidade normal",
-        f"message.{MOD}.shelf.info_invalid": "Sala inválida: %s",
-        f"message.{MOD}.climatizer.on": "ligado",
-        f"message.{MOD}.climatizer.off": "desligado",
-        f"message.{MOD}.climatizer.energy": "Climatizador Elétrico: %s / %s FE (%s)",
-        f"message.{MOD}.climatizer.water": "Climatizador a Água: %s / %s mB (%s)",
+        f"block.{MOD}.thermometer": "Termômetro de Adega",
+        f"item.{MOD}.efficiency_upgrade": "Melhoria de Eficiência",
+        f"message.{MOD}.thermometer.sealed": "Sala selada - a comida apodrece a %s%% da velocidade normal",
+        f"message.{MOD}.thermometer.cooling": " | Gelando por mais %s (%s)",
+        f"message.{MOD}.thermometer.no_climatizer": " | sem climatizador ligado",
+        f"message.{MOD}.thermometer.unsealed": "Sala NÃO selada: %s",
+        f"gui.{MOD}.climatizer_time": "Reserva: gelando por mais %s",
+        f"gui.{MOD}.climatizer_off": "Desligado",
+        f"gui.{MOD}.upgrades": "Melhorias de eficiência",
+        f"gui.{MOD}.consumption_fe": "Consumo: %s FE/t",
+        f"gui.{MOD}.consumption_mb": "Consumo: ~%s mB/s",
+        f"gui.{MOD}.water_amount": "%s / %s mB",
+        f"gui.{MOD}.bucket": "Balde",
     })

@@ -21,7 +21,7 @@ public class FridgeMenu extends AbstractColdMenu {
     /** Construtor do SERVIDOR. */
     public FridgeMenu(int id, Inventory playerInv, IItemHandler handler, ContainerData data,
                       ContainerLevelAccess access) {
-        super(ModRegistry.FRIDGE_MENU.get(), id, data, access, FridgeBlockEntity.SLOTS, FridgeBlockEntity.STORAGE_ROWS);
+        super(ModRegistry.FRIDGE_MENU.get(), id, data, access, FridgeBlockEntity.SLOTS, FridgeBlockEntity.STORAGE_ROWS, 36);
         addStorageGrid(handler, 0);
         addPlayerSlots(playerInv);
     }

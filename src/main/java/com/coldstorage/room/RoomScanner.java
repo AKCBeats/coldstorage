@@ -47,7 +47,7 @@ public final class RoomScanner {
         int minX = origin.getX(), maxX = minX;
         int minY = origin.getY(), maxY = minY;
         int minZ = origin.getZ(), maxZ = minZ;
-        double best = 1.0D;
+        Best best = new Best();
 
         while (!queue.isEmpty()) {
             BlockPos pos = queue.poll();
@@ -107,7 +107,7 @@ public final class RoomScanner {
                 if (state.getBlock() instanceof AbstractClimatizerBlock) {
                     BlockEntity be = level.getBlockEntity(next);
                     if (be instanceof AbstractClimatizerBlockEntity climatizer && climatizer.isRunning()) {
-                        best = Math.min(best, climatizer.getFactor());
+                        best.consider(climatizer);
                     }
                 }
             }
@@ -118,11 +118,29 @@ public final class RoomScanner {
         if (originState.getBlock() instanceof AbstractClimatizerBlock) {
             BlockEntity be = level.getBlockEntity(origin);
             if (be instanceof AbstractClimatizerBlockEntity climatizer && climatizer.isRunning()) {
-                best = Math.min(best, climatizer.getFactor());
+                best.consider(climatizer);
             }
         }
 
-        return new RoomInfo(true, visited.size(), best, Component.translatable("message.coldstorage.room.ok"));
+        return new RoomInfo(true, visited.size(), best.factor, best.remainingTicks, best.name,
+                Component.translatable("message.coldstorage.room.ok"));
+    }
+
+    /** Guarda o climatizador ligado que entrega o menor fator (empate: o que dura mais). */
+    private static final class Best {
+        double factor = 1.0D;
+        long remainingTicks = -1L;
+        Component name = Component.empty();
+
+        void consider(AbstractClimatizerBlockEntity climatizer) {
+            double f = climatizer.getFactor();
+            long remaining = climatizer.remainingTicks();
+            if (f < factor || (f == factor && remaining > remainingTicks)) {
+                factor = f;
+                remainingTicks = remaining;
+                name = climatizer.getBlockState().getBlock().getName();
+            }
+        }
     }
 
     /** Fator final de apodrecimento para uma sala valida: o melhor entre "so sala" e o melhor climatizador ligado. */
