@@ -1,6 +1,7 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/cube_column",
   "textures": {
-    "all": "coldstorage:block/fluid_conduit"
+    "end": "coldstorage:block/fluid_conduit",
+    "side": "coldstorage:block/sealed_block"
   }
 }

@@ -1,5 +1,6 @@
 package com.coldstorage.blockentity;
 
+import com.coldstorage.block.AbstractConduitBlock;
 import com.coldstorage.registry.ModRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -28,9 +29,15 @@ public class EnergyConduitBlockEntity extends BlockEntity {
         super(ModRegistry.ENERGY_CONDUIT_BE.get(), pos, state);
     }
 
+    /** So as duas faces do eixo da passagem ("frente" e "tras") conectam; as outras sao parede comum. */
+    private boolean isAxisSide(Direction side) {
+        BlockState state = getBlockState();
+        return !state.hasProperty(AbstractConduitBlock.AXIS) || side.getAxis() == state.getValue(AbstractConduitBlock.AXIS);
+    }
+
     @Override
     public <T> LazyOptional<T> getCapability(Capability<T> cap, @Nullable Direction side) {
-        if (cap == ForgeCapabilities.ENERGY && side != null) {
+        if (cap == ForgeCapabilities.ENERGY && side != null && isAxisSide(side)) {
             return caps.computeIfAbsent(side, d -> LazyOptional.<IEnergyStorage>of(() -> new Proxy(d))).cast();
         }
         return super.getCapability(cap, side);

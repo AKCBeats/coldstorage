@@ -1,7 +1,16 @@
 {
   "variants": {
-    "": {
+    "axis=y": {
       "model": "coldstorage:block/energy_conduit"
+    },
+    "axis=z": {
+      "model": "coldstorage:block/energy_conduit",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "coldstorage:block/energy_conduit",
+      "x": 90,
+      "y": 90
     }
   }
 }

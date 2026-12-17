@@ -33,7 +33,7 @@ import javax.annotation.Nullable;
  * A agua tambem entra por balde clicado no bloco ou por cano (capability de fluido).
  */
 public class WaterClimatizerBlockEntity extends AbstractClimatizerBlockEntity {
-    public static final int DATA_COUNT = 7;
+    public static final int DATA_COUNT = 6;
     public static final int INPUT_SLOT = 0;
     public static final int OUTPUT_SLOT = 1;
 
@@ -63,8 +63,7 @@ public class WaterClimatizerBlockEntity extends AbstractClimatizerBlockEntity {
                 case 2 -> tank.getCapacity() & 0xFFFF;
                 case 3 -> tank.getCapacity() >>> 16;
                 case 4 -> running ? 1 : 0;
-                case 5 -> (int) Math.min(65535L, remainingTicks() / 20L);
-                case 6 -> 20 / ticksPerMb();
+                case 5 -> 20 / ticksPerMb();
                 default -> 0;
             };
         }

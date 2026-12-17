@@ -95,7 +95,24 @@ def run(c):
                 return shade(DARK, 0)
             return shade(METAL, noise(x, y, 4) // 3)
         return f
+    def clim_bottom(kind):
+        def f(x, y):
+            if x in (0, 15) or y in (0, 15):
+                return shade(METAL_D, -20)
+            if kind == "energy":
+                if (x, y) in [(2, 2), (13, 2), (2, 13), (13, 13)]:
+                    return (230, 190, 70, 255)                    # parafusos dourados
+                if (x + y) % 4 == 0 and 3 <= x <= 12 and 3 <= y <= 12:
+                    return shade(DARK, 0)                         # listras de aviso
+                return shade((84, 88, 98), noise(x, y, 9) // 3)
+            dx, dy = x - 7.5, y - 7.5
+            if dx * dx + dy * dy <= 10:
+                return shade((36, 56, 90), 0) if dx * dx + dy * dy > 3 else (20, 30, 52, 255)   # ralo
+            return shade((74, 88, 112), noise(x, y, 10) // 3)
+        return f
+
     for kind in ("energy", "water"):
+        tex(f"climatizer_{kind}_bottom", clim_bottom(kind))
         tex(f"climatizer_{kind}_top", clim_top)
         tex(f"climatizer_{kind}_side", clim_side)
         tex(f"climatizer_{kind}_front", clim_front(kind, False))
@@ -204,10 +221,19 @@ def run(c):
 
     T = f"{MOD}:block/sealed_block"
 
-    # bloco selado e passagens
-    for n in ("sealed_block", "energy_conduit", "fluid_conduit"):
-        cube_all(n, n)
-        simple_state(n, n)
+    # bloco selado
+    cube_all("sealed_block", "sealed_block")
+    simple_state("sealed_block", "sealed_block")
+    item_parent("sealed_block", f"{MOD}:block/sealed_block")
+
+    # passagens: como um tronco. "end" (frente e tras) = arte da passagem; as 4 laterais = bloco selado
+    for n in ("energy_conduit", "fluid_conduit"):
+        w(f"{A}/models/block/{n}.json", {"parent": "minecraft:block/cube_column",
+                                         "textures": {"end": f"{MOD}:block/{n}", "side": T}})
+        w(f"{A}/blockstates/{n}.json", {"variants": {
+            "axis=y": {"model": f"{MOD}:block/{n}"},
+            "axis=z": {"model": f"{MOD}:block/{n}", "x": 90},
+            "axis=x": {"model": f"{MOD}:block/{n}", "x": 90, "y": 90}}})
         item_parent(n, f"{MOD}:block/{n}")
 
     # escada
@@ -313,8 +339,9 @@ def run(c):
     for kind in ("energy", "water"):
         for on in (False, True):
             w(f"{A}/models/block/climatizer_{kind}{'_on' if on else ''}.json", {
-                "parent": "minecraft:block/orientable",
+                "parent": "minecraft:block/orientable_with_bottom",
                 "textures": {"top": f"{MOD}:block/climatizer_{kind}_top",
+                             "bottom": f"{MOD}:block/climatizer_{kind}_bottom",
                              "front": f"{MOD}:block/climatizer_{kind}_front" + ("_on" if on else ""),
                              "side": f"{MOD}:block/climatizer_{kind}_side"}})
         variants = {}
@@ -462,7 +489,7 @@ def run(c):
         f"message.{MOD}.thermometer.cooling": " | Cooling for %s more (%s)",
         f"message.{MOD}.thermometer.no_climatizer": " | no climatizer running",
         f"message.{MOD}.thermometer.unsealed": "Room NOT sealed: %s",
-        f"gui.{MOD}.climatizer_time": "Reserve: cooling for %s more",
+        f"gui.{MOD}.climatizer_on": "On",
         f"gui.{MOD}.climatizer_off": "Off",
         f"gui.{MOD}.upgrades": "Efficiency upgrades",
         f"gui.{MOD}.consumption_fe": "Draw: %s FE/t",
@@ -496,7 +523,7 @@ def run(c):
         f"message.{MOD}.thermometer.cooling": " | Gelando por mais %s (%s)",
         f"message.{MOD}.thermometer.no_climatizer": " | sem climatizador ligado",
         f"message.{MOD}.thermometer.unsealed": "Sala NÃO selada: %s",
-        f"gui.{MOD}.climatizer_time": "Reserva: gelando por mais %s",
+        f"gui.{MOD}.climatizer_on": "Ligado",
         f"gui.{MOD}.climatizer_off": "Desligado",
         f"gui.{MOD}.upgrades": "Melhorias de eficiência",
         f"gui.{MOD}.consumption_fe": "Consumo: %s FE/t",

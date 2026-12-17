@@ -64,12 +64,8 @@ public class EnergyClimatizerMenu extends AbstractColdMenu {
         return data.get(4) != 0;
     }
 
-    public int getRemainingSeconds() {
-        return data.get(5) & 0xFFFF;
-    }
-
     public int getFePerTick() {
-        return data.get(6);
+        return data.get(5);
     }
 
     @Override

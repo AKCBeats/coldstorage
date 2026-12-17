@@ -29,9 +29,12 @@ Sala selada com estantes e climatizadores. Tudo abaixo ainda e um rascunho para 
 
 **Construcao** (receitas provisorias):
 - Pedregulho revestido = pedregulho + 2 argila (**bloco colocavel, mas NAO sela**) -> **forno** -> **Bloco Selado** (parede).
-- Porta revestida = porta de madeira + 4 argila (**colocavel, mas NAO sela**) -> **forno** -> **Porta Selada** (so sela quando FECHADA).
+- Porta revestida = porta de madeira + 4 argila (**colocavel, mas NAO sela**) -> **forno** -> **Porta Selada** (so sela quando FECHADA;
+  **fecha sozinha 1 segundo depois de aberta**, configuravel em `sealedDoorAutoCloseTicks`).
 - **Passagem de Energia** = bloco selado + redstone. **Passagem de Fluido** = bloco selado + balde vazio.
   Ambas contam como parede e repassam energia/fluido para o bloco do lado OPOSTO (cabos/canos de outros mods ligam nelas).
+  Elas tem **eixo**, como um tronco: ao colocar, o eixo e o da face clicada (clique numa parede e ela atravessa a parede). So a **frente e a
+  tras** (faces do eixo) conectam e mostram a arte da passagem; as outras 4 faces usam a textura do bloco selado e NAO conectam.
 - Escada, laje e muro selados: decoracao, **nao** selam a sala.
 
 **Regras da sala:** a varredura parte da estante. Tudo que encosta no interior precisa ser parede selada
@@ -46,16 +49,16 @@ de mao vazia pega a pilha (agachado = 1 item). Clique nas OUTRAS faces: mostra o
 **Climatizadores** (dentro da sala; clique com a mao vazia para abrir a interface):
 - **Eletrico:** gasta FE por tick -> comida 3x mais lenta (fator 0.3333).
 - **A agua:** tanque de 8000 mB (balde ou cano pela Passagem de Fluido) -> comida 2x mais lenta (fator 0.5).
-- **Interface do eletrico:** barra de energia, reserva de tempo ("gelando por mais X"), consumo atual e **3 slots de Melhoria de Eficiencia**
+- **Interface do eletrico:** barra de energia, estado (ligado/desligado), consumo atual e **3 slots de Melhoria de Eficiencia**
   (cada uma reduz o consumo em 20%, configuravel; minimo 1 FE/tick).
-- **Interface da agua:** nivel do tanque, reserva de tempo, **slot de entrada** (balde de agua ou qualquer item com agua; esvazia no tanque
+- **Interface da agua:** nivel do tanque, estado (ligado/desligado), **slot de entrada** (balde de agua ou qualquer item com agua; esvazia no tanque
   quando couber) e **slot de saida** (balde vazio). Clicar no bloco com um balde na mao tambem enche direto.
 - Com os dois ligados vale o melhor. Os fatores e consumos estao em `config/coldstorage-common.toml` (secao `cellar`).
 - **Sala sem climatizador:** por padrao NAO muda a velocidade (`roomOnlyFactor = 1.0`). Ajuste na config se quiser um bonus.
 
 **Termometro de Adega:** item de PAREDE (so em faces laterais; coloque por DENTRO da sala). A cor muda sozinha:
 **azul/frio = sala selada**, **vermelho/quente = sala nao selada**. Clique direito mostra na tela: se esta selada (ou a coordenada do vazamento),
-a velocidade do apodrecimento e por quanto tempo o climatizador ainda aguenta. A estante nao mostra mais aviso ao tentar colocar fora da sala.
+a velocidade do apodrecimento e por quanto tempo o climatizador ainda aguenta (o tempo restante so aparece no termometro). A estante nao mostra mais aviso ao tentar colocar fora da sala.
 
 **Como o efeito funciona:** a estante calcula o fator da sala e, quando o Spoiled a consulta, se "esconde" em parte das
 varreduras (proporcao 1 - fator). O Spoiled consulta a estante DUAS vezes por varredura; por isso a decisao e tomada

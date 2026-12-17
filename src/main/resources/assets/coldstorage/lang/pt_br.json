@@ -32,7 +32,7 @@
   "message.coldstorage.thermometer.cooling": " | Gelando por mais %s (%s)",
   "message.coldstorage.thermometer.no_climatizer": " | sem climatizador ligado",
   "message.coldstorage.thermometer.unsealed": "Sala NÃO selada: %s",
-  "gui.coldstorage.climatizer_time": "Reserva: gelando por mais %s",
+  "gui.coldstorage.climatizer_on": "Ligado",
   "gui.coldstorage.climatizer_off": "Desligado",
   "gui.coldstorage.upgrades": "Melhorias de eficiência",
   "gui.coldstorage.consumption_fe": "Consumo: %s FE/t",

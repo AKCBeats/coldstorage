@@ -29,7 +29,7 @@ import javax.annotation.Nullable;
  */
 public class EnergyClimatizerBlockEntity extends AbstractClimatizerBlockEntity {
     public static final int UPGRADE_SLOTS = 3;
-    public static final int DATA_COUNT = 7;
+    public static final int DATA_COUNT = 6;
 
     private FridgeEnergy energy; // nao-final de proposito: lido pelo ContainerData anonimo
     private LazyOptional<IEnergyStorage> energyCap;
@@ -61,8 +61,7 @@ public class EnergyClimatizerBlockEntity extends AbstractClimatizerBlockEntity {
                 case 2 -> energy.getMaxEnergyStored() & 0xFFFF;
                 case 3 -> energy.getMaxEnergyStored() >>> 16;
                 case 4 -> running ? 1 : 0;
-                case 5 -> (int) Math.min(65535L, remainingTicks() / 20L);
-                case 6 -> Math.min(32767, effectiveFePerTick());
+                case 5 -> Math.min(32767, effectiveFePerTick());
                 default -> 0;
             };
         }

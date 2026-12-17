@@ -1,7 +1,6 @@
 package com.coldstorage.client;
 
 import com.coldstorage.menu.EnergyClimatizerMenu;
-import com.coldstorage.util.TimeText;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
@@ -37,9 +36,8 @@ public class EnergyClimatizerScreen extends AbstractContainerScreen<EnergyClimat
         g.drawString(this.font, Component.translatable("gui.coldstorage.energy", energy, capacity),
                 x + 8, y + 38, 0x404040, false);
 
-        Component status = this.menu.isRunning()
-                ? Component.translatable("gui.coldstorage.climatizer_time", TimeText.formatSeconds(this.menu.getRemainingSeconds()))
-                : Component.translatable("gui.coldstorage.climatizer_off");
+        Component status = Component.translatable(this.menu.isRunning()
+                ? "gui.coldstorage.climatizer_on" : "gui.coldstorage.climatizer_off");
         g.drawString(this.font, status, x + 8, y + 49, 0x404040, false);
 
         g.drawString(this.font, Component.translatable("gui.coldstorage.upgrades"), x + 8, y + 61, 0x404040, false);

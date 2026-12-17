@@ -35,6 +35,7 @@ public final class ColdConfig {
     public static final ForgeConfigSpec.IntValue ENERGY_CLIMATIZER_MAX_RECEIVE;
     public static final ForgeConfigSpec.IntValue ENERGY_UPGRADE_REDUCTION_PERCENT;
     public static final ForgeConfigSpec.IntValue THERMOMETER_SCAN_INTERVAL;
+    public static final ForgeConfigSpec.IntValue DOOR_AUTO_CLOSE_TICKS;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -89,6 +90,8 @@ public final class ColdConfig {
                 .defineInRange("energyUpgradeReductionPercent", 20, 1, 30);
         THERMOMETER_SCAN_INTERVAL = b.comment("De quantos em quantos ticks o termometro reavalia a sala (e troca a cor). 40 = 2 segundos.")
                 .defineInRange("thermometerScanIntervalTicks", 40, 10, 1_200);
+        DOOR_AUTO_CLOSE_TICKS = b.comment("Depois de quantos ticks a Porta Selada fecha sozinha. 20 = 1 segundo.")
+                .defineInRange("sealedDoorAutoCloseTicks", 20, 5, 1_200);
         b.pop();
 
         SPEC = b.build();

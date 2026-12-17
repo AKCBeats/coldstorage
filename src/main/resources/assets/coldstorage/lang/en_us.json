@@ -32,7 +32,7 @@
   "message.coldstorage.thermometer.cooling": " | Cooling for %s more (%s)",
   "message.coldstorage.thermometer.no_climatizer": " | no climatizer running",
   "message.coldstorage.thermometer.unsealed": "Room NOT sealed: %s",
-  "gui.coldstorage.climatizer_time": "Reserve: cooling for %s more",
+  "gui.coldstorage.climatizer_on": "On",
   "gui.coldstorage.climatizer_off": "Off",
   "gui.coldstorage.upgrades": "Efficiency upgrades",
   "gui.coldstorage.consumption_fe": "Draw: %s FE/t",
