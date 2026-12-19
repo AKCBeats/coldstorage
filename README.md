@@ -28,10 +28,10 @@ para `side == null` (ver `AbstractColdBlockEntity.getCapability`). Hoppers/pipes
 Sala selada com estantes e climatizadores. Tudo abaixo ainda e um rascunho para teste.
 
 **Construcao** (receitas provisorias):
-- Pedregulho revestido = pedregulho + 2 argila (**bloco colocavel, mas NAO sela**) -> **forno** -> **Bloco Selado** (parede).
-- Porta revestida = porta de madeira + 4 argila (**colocavel, mas NAO sela**) -> **forno** -> **Porta Selada** (so sela quando FECHADA;
+- Pedregulho revestido = 2 pedregulhos + 2 argilas em diagonal (2x2) -> **4** (**bloco colocavel, mas NAO sela**) -> **forno** -> **Bloco Selado** (parede).
+- Porta revestida = porta de madeira cercada por 8 argilas (**colocavel, mas NAO sela**) -> **forno** -> **Porta Selada** (so sela quando FECHADA;
   **fecha sozinha 1 segundo depois de aberta**, configuravel em `sealedDoorAutoCloseTicks`).
-- **Passagem de Energia** = bloco selado + redstone. **Passagem de Fluido** = bloco selado + balde vazio.
+- **Passagem de Energia** = coluna do meio: redstone / bloco selado / funil. **Passagem de Fluido** = balde vazio / bloco selado / funil.
   Ambas contam como parede e repassam energia/fluido para o bloco do lado OPOSTO (cabos/canos de outros mods ligam nelas).
   Elas tem **eixo**, como um tronco: ao colocar, o eixo e o da face clicada (clique numa parede e ela atravessa a parede). So a **frente e a
   tras** (faces do eixo) conectam e mostram a arte da passagem; as outras 4 faces usam a textura do bloco selado e NAO conectam.

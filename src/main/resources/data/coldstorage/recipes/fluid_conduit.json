@@ -1,14 +1,22 @@
 {
-  "type": "minecraft:crafting_shapeless",
-  "category": "misc",
-  "ingredients": [
-    {
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "B",
+    "S",
+    "H"
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:bucket"
+    },
+    "S": {
       "item": "coldstorage:sealed_block"
     },
-    {
-      "item": "minecraft:bucket"
+    "H": {
+      "item": "minecraft:hopper"
     }
-  ],
+  },
   "result": {
     "item": "coldstorage:fluid_conduit",
     "count": 1

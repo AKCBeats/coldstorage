@@ -1,23 +1,19 @@
 {
-  "type": "minecraft:crafting_shapeless",
-  "category": "misc",
-  "ingredients": [
-    {
-      "tag": "minecraft:wooden_doors"
-    },
-    {
-      "item": "minecraft:clay_ball"
-    },
-    {
-      "item": "minecraft:clay_ball"
-    },
-    {
-      "item": "minecraft:clay_ball"
-    },
-    {
-      "item": "minecraft:clay_ball"
-    }
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "LLL",
+    "LDL",
+    "LLL"
   ],
+  "key": {
+    "L": {
+      "item": "minecraft:clay_ball"
+    },
+    "D": {
+      "tag": "minecraft:wooden_doors"
+    }
+  },
   "result": {
     "item": "coldstorage:coated_door",
     "count": 1

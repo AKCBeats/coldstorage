@@ -1,14 +1,22 @@
 {
-  "type": "minecraft:crafting_shapeless",
-  "category": "misc",
-  "ingredients": [
-    {
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "R",
+    "S",
+    "H"
+  ],
+  "key": {
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "S": {
       "item": "coldstorage:sealed_block"
     },
-    {
-      "item": "minecraft:redstone"
+    "H": {
+      "item": "minecraft:hopper"
     }
-  ],
+  },
   "result": {
     "item": "coldstorage:energy_conduit",
     "count": 1

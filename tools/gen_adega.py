@@ -423,14 +423,19 @@ def run(c):
                                        "result": result, "count": count})
 
     S = f"{MOD}:sealed_block"
-    shapeless("coated_cobblestone", [i("minecraft:cobblestone"), i("minecraft:clay_ball"), i("minecraft:clay_ball")],
-              f"{MOD}:coated_cobblestone")
+    # 2 pedregulhos + 2 argilas em diagonal (2x2) -> 4 pedregulhos revestidos
+    shaped("coated_cobblestone", ["CL", "LC"], {"C": i("minecraft:cobblestone"), "L": i("minecraft:clay_ball")},
+           f"{MOD}:coated_cobblestone", 4)
     smelting("sealed_block_from_smelting", f"{MOD}:coated_cobblestone", S)
-    shapeless("coated_door", [t("minecraft:wooden_doors"), i("minecraft:clay_ball"), i("minecraft:clay_ball"),
-                              i("minecraft:clay_ball"), i("minecraft:clay_ball")], f"{MOD}:coated_door")
+    # porta de madeira cercada por 8 argilas
+    shaped("coated_door", ["LLL", "LDL", "LLL"], {"L": i("minecraft:clay_ball"), "D": t("minecraft:wooden_doors")},
+           f"{MOD}:coated_door")
     smelting("sealed_door_from_smelting", f"{MOD}:coated_door", f"{MOD}:sealed_door")
-    shapeless("energy_conduit", [i(S), i("minecraft:redstone")], f"{MOD}:energy_conduit")
-    shapeless("fluid_conduit", [i(S), i("minecraft:bucket")], f"{MOD}:fluid_conduit")
+    # coluna do meio: redstone (ou balde vazio) / bloco selado / funil
+    shaped("energy_conduit", ["R", "S", "H"], {"R": i("minecraft:redstone"), "S": i(S), "H": i("minecraft:hopper")},
+           f"{MOD}:energy_conduit")
+    shaped("fluid_conduit", ["B", "S", "H"], {"B": i("minecraft:bucket"), "S": i(S), "H": i("minecraft:hopper")},
+           f"{MOD}:fluid_conduit")
     shaped("sealed_stairs", ["S  ", "SS ", "SSS"], {"S": i(S)}, f"{MOD}:sealed_stairs", 4)
     shaped("sealed_slab", ["SSS"], {"S": i(S)}, f"{MOD}:sealed_slab", 6)
     shaped("sealed_wall", ["SSS", "SSS"], {"S": i(S)}, f"{MOD}:sealed_wall", 6)
