@@ -28,8 +28,9 @@ import java.util.List;
  * =========  A PONTE COM O SPOILED  =========
  * O Spoiled 2.2.2 so varre block entities que respondem a
  *     blockEntity.getCapability(ITEM_HANDLER)      // SEM lado (side == null)
- * Enquanto estamos gelados devolvemos LazyOptional.empty() para side == null, entao o
- * Spoiled ignora este bloco e o SpoilTimer dos itens fica congelado.
+ * Enquanto estamos gelados nos ESCONDEMOS do Spoiled (LazyOptional.empty() para side == null) numa fracao
+ * das varreduras igual a "eficiencia" (hideChance): 100% = o SpoilTimer dos itens fica congelado;
+ * 75% = a comida apodrece a 25% da velocidade normal.
  * Hoppers/pipes usam um lado (side != null) e continuam funcionando normalmente.
  * Nosso proprio menu usa o handler direto, sem passar pela capability.
  */
@@ -47,6 +48,26 @@ public abstract class AbstractColdBlockEntity extends BlockEntity implements Men
         super(type, pos, state);
         this.items = createHandler();
         this.itemCap = LazyOptional.of(() -> items);
+    }
+
+    /** Fracao (0..1) das varreduras do Spoiled em que escondemos o inventario enquanto gelados. 1.0 = congela. */
+    protected abstract double hideChance();
+
+    // O Spoiled chama getCapability DUAS vezes por varredura (isPresent e depois orElse): a decisao de se
+    // esconder e tomada uma vez por tick e reaproveitada, senao a eficiencia parcial sairia distorcida.
+    private long decisionTick = -1L;
+    private boolean hiddenThisTick = false;
+
+    private boolean hiddenFromSpoiled() {
+        double chance = hideChance();
+        if (chance >= 1.0D) return true;
+        if (chance <= 0.0D || level == null || level.isClientSide) return false;
+        long now = level.getGameTime();
+        if (now != decisionTick) {
+            decisionTick = now;
+            hiddenThisTick = level.random.nextDouble() < chance;
+        }
+        return hiddenThisTick;
     }
 
     /** Subclasses criam o handler (nao use campos da subclasse aqui: ela ainda nao foi construida). */
@@ -104,8 +125,8 @@ public abstract class AbstractColdBlockEntity extends BlockEntity implements Men
     @Override
     public <T> LazyOptional<T> getCapability(Capability<T> cap, @Nullable Direction side) {
         if (cap == ForgeCapabilities.ITEM_HANDLER) {
-            if (side == null && cold) {
-                return LazyOptional.empty(); // <- esconde do Spoiled enquanto gelado
+            if (side == null && cold && hiddenFromSpoiled()) {
+                return LazyOptional.empty(); // <- esconde do Spoiled (total ou em parte, conforme a eficiencia)
             }
             return itemCap.cast();
         }

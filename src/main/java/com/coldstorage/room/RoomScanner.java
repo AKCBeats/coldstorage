@@ -146,6 +146,6 @@ public final class RoomScanner {
     /** Fator final de apodrecimento para uma sala valida: o melhor entre "so sala" e o melhor climatizador ligado. */
     public static double factorFor(RoomInfo info) {
         if (!info.valid()) return 1.0D;
-        return Math.min(ColdConfig.ROOM_ONLY_FACTOR.get(), info.bestFactor());
+        return Math.min(ColdConfig.factorFromEfficiency(ColdConfig.ROOM_ONLY_EFFICIENCY_PERCENT.get()), info.bestFactor());
     }
 }

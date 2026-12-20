@@ -4,10 +4,13 @@ Mod addon para o **Spoiled (Mrbysco) 2.2.x**. Dois blocos que pausam o apodrecim
 
 | Bloco | Como congela | Slots |
 |---|---|---|
-| **Cooler Box** (`coldstorage:cooler_box`) | 1 gelo no slot de gelo "derrete" num tanque de frio, consumido 1 tick por vez. Enquanto houver frio, congela. | 1 gelo + 18 (2 linhas) |
-| **Fridge** (`coldstorage:fridge`) | Consome Forge Energy (FE) a cada tick. Enquanto conseguir consumir, congela. | 45 (5 linhas); ocupa 2 blocos de altura |
+| **Cooler Box** (`coldstorage:cooler_box`) | 1 gelo no slot de gelo "derrete" num tanque de frio, consumido 1 tick por vez. Enquanto houver frio, a comida apodrece a **25% da velocidade** (eficiencia **75%**). | 1 gelo + 18 (2 linhas) |
+| **Fridge** (`coldstorage:fridge`) | Consome Forge Energy (FE) a cada tick. Enquanto conseguir consumir, **congela por completo** (eficiencia **100%**). | 45 (5 linhas); ocupa 2 blocos de altura |
 
-Sem gelo / sem energia, a comida volta a apodrecer de onde parou (o `SpoilTimer` fica congelado no NBT do item).
+Sem gelo / sem energia, a comida volta a apodrecer de onde parou (o `SpoilTimer` fica no NBT do item).
+
+**Eficiencia (%)** = quanto do apodrecimento e impedido: 0 = normal, 75 = apodrece a 25% da velocidade, 99 = a 1%, 100 = congela.
+Valores padrao: Cooler Box **75%**, Geladeira **100%**, Adega com climatizador ligado **99%**. Todos na config (`efficiencyPercent` etc.).
 
 ## Como a integracao funciona (sem mixin)
 Lendo o bytecode do Spoiled 2.2.2: ele so varre block entities que respondem a
@@ -51,17 +54,17 @@ comida (itens comestiveis + tag `coldstorage:shelf_food`). Clique na FRENTE: com
 de mao vazia pega a pilha (agachado = 1 item). Clique nas OUTRAS faces: mostra o estado da sala e a velocidade do apodrecimento.
 
 **Climatizadores** (dentro da sala; clique com a mao vazia para abrir a interface):
-- **Eletrico:** gasta FE por tick -> comida 3x mais lenta (fator 0.3333).
-- **A agua:** tanque de 8000 mB (balde ou cano pela Passagem de Fluido) -> comida 2x mais lenta (fator 0.5).
+- **Eletrico:** gasta FE por tick -> eficiencia da sala **99%** (config `energyClimatizerEfficiencyPercent`).
+- **A agua:** tanque de 8000 mB (balde ou cano pela Passagem de Fluido) -> eficiencia da sala **99%** (config `waterClimatizerEfficiencyPercent`).
 - **Interface do eletrico:** barra de energia, estado (ligado/desligado), consumo atual e **3 slots de Melhoria de Eficiencia**
   (cada uma reduz o consumo em 20%, configuravel; minimo 1 FE/tick).
 - **Interface da agua:** nivel do tanque, estado (ligado/desligado), **slot de entrada** (balde de agua ou qualquer item com agua; esvazia no tanque
   quando couber) e **slot de saida** (balde vazio). Clicar no bloco com um balde na mao tambem enche direto.
-- Com os dois ligados vale o melhor. Os fatores e consumos estao em `config/coldstorage-common.toml` (secao `cellar`).
-- **Sala sem climatizador:** por padrao NAO muda a velocidade (`roomOnlyFactor = 1.0`). Ajuste na config se quiser um bonus.
+- Com os dois ligados vale o melhor. As eficiencias e os consumos estao em `config/coldstorage-common.toml` (secao `cellar`).
+- **Sala sem climatizador funcionando:** NAO muda a velocidade (`roomOnlyEfficiencyPercent = 0`) e o termometro fica **vermelho**.
 
 **Termometro de Adega:** item de PAREDE (so em faces laterais; coloque por DENTRO da sala). A cor muda sozinha:
-**azul/frio = sala selada**, **vermelho/quente = sala nao selada**. Clique direito mostra na tela: se esta selada (ou a coordenada do vazamento),
+**azul/frio = sala selada COM climatizador funcionando**, **vermelho/quente = sala nao selada OU sem climatizador ligado**. Clique direito mostra na tela: se esta selada (ou a coordenada do vazamento),
 a velocidade do apodrecimento e por quanto tempo o climatizador ainda aguenta (o tempo restante so aparece no termometro). A estante nao mostra mais aviso ao tentar colocar fora da sala.
 
 **Como o efeito funciona:** a estante calcula o fator da sala e, quando o Spoiled a consulta, se "esconde" em parte das
@@ -71,9 +74,9 @@ uma vez por tick (senao o fator viraria fator^2). So blocos deste mod ganham o b
 **Roteiro de teste da adega:**
 1. Monte uma sala pequena (ex.: 3x3x3 por dentro) toda de blocos selados, com porta selada.
 2. Segure uma estante e tente coloca-la FORA da sala (deve recusar) e DENTRO (deve aceitar).
-3. Pendure um Termometro de Adega na parede por dentro: deve ficar azul. Troque um bloco por pedra: deve ficar vermelho. Clique nele para ver a mensagem.
-4. Coloque o Climatizador Eletrico dentro, ligue energia (gerador/cabo de outro mod) e abra a interface (barra de energia, tempo restante). Teste as Melhorias de Eficiencia: o consumo cai. O termometro passa a mostrar 33% e o tempo de resfriamento.
-5. Climatizador a Agua: ponha um balde de agua no slot de entrada (o balde vazio sai no slot ao lado); o termometro mostra 50%. Com os dois: 33%.
+3. Pendure um Termometro de Adega na parede por dentro: sem climatizador ligado ele fica **vermelho** (mesmo com a sala selada); clique nele para ver a mensagem. Com um climatizador funcionando ele fica azul. Troque um bloco por pedra: volta a ficar vermelho.
+4. Coloque o Climatizador Eletrico dentro, ligue energia (gerador/cabo de outro mod) e abra a interface (barra de energia, tempo restante). Teste as Melhorias de Eficiencia: o consumo cai. O termometro fica azul e mostra 1% e o tempo de resfriamento.
+5. Climatizador a Agua: ponha um balde de agua no slot de entrada (o balde vazio sai no slot ao lado); o termometro mostra 1% (mesma eficiencia do eletrico, por padrao).
 6. Abra a porta, troque uma parede por pedra, ou ponha uma laje no lugar de um bloco: a sala deve ficar invalida (100%).
 7. Passagem de Energia numa parede: cabo por fora, climatizador encostado por dentro (ou cabo dentro).
 8. Compare a comida (tooltip do Spoiled) na estante com a do bau no mesmo tempo.
@@ -101,8 +104,8 @@ Roteiro:
 1. `/give @s coldstorage:cooler_box` e `/give @s coldstorage:fridge`.
 2. No config do Spoiled, reduza `spoilRate` / `defaultSpoilTime` para o teste andar rapido.
 3. Guarde a mesma comida num bau comum e no cooler **sem gelo**: as duas devem progredir (tooltip "Spoiling progress").
-4. Ponha gelo no slot do cooler: a barra azul enche, a frente do bloco acende e o progresso da comida **para**. Tire/gaste o gelo: volta a andar.
-5. Geladeira: ligue uma fonte de FE (qualquer gerador/celula criativa de outro mod). Com energia, congela; sem, apodrece.
+4. Ponha gelo no slot do cooler: a barra azul enche, a frente do bloco acende e o progresso da comida fica **4x mais lento** (75%). Tire/gaste o gelo: volta ao normal.
+5. Geladeira: ligue uma fonte de FE (qualquer gerador/celula criativa de outro mod). Com energia, **congela** (100%); sem, apodrece.
 6. Teste no **Overworld** (pelo bytecode, o Spoiled so processa containers de la; no Nether/End nada apodreceria de qualquer forma).
 7. Hopper encostado no cooler gelado deve continuar extraindo/inserindo.
 8. Para uma "caixa isolante" mesmo sem gelo, adicione ao `containerModifier` do Spoiled: `"coldstorage:cooler_box,0.5"` (metade da velocidade).

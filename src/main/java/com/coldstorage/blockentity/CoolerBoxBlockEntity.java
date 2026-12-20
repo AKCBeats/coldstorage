@@ -1,5 +1,6 @@
 package com.coldstorage.blockentity;
 
+import com.coldstorage.config.ColdConfig;
 import com.coldstorage.menu.CoolerBoxMenu;
 import com.coldstorage.registry.ModRegistry;
 import com.coldstorage.util.ColdFuels;
@@ -79,6 +80,11 @@ public class CoolerBoxBlockEntity extends AbstractColdBlockEntity {
     @Override
     protected int slotCount() {
         return SLOTS;
+    }
+
+    @Override
+    protected double hideChance() {
+        return ColdConfig.hideChance(ColdConfig.COOLER_BOX_EFFICIENCY_PERCENT.get());
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, CoolerBoxBlockEntity be) {

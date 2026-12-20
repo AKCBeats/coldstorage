@@ -13,13 +13,13 @@ public final class RoomReport {
             return Component.translatable("message.coldstorage.thermometer.unsealed", info.message());
         }
         long percent = Math.round(RoomScanner.factorFor(info) * 100.0D);
-        MutableComponent text = Component.translatable("message.coldstorage.thermometer.sealed", percent);
-        if (info.bestRemainingTicks() >= 0L) {
-            text.append(Component.translatable("message.coldstorage.thermometer.cooling",
-                    TimeText.format(info.bestRemainingTicks()), info.bestName()));
-        } else {
-            text.append(Component.translatable("message.coldstorage.thermometer.no_climatizer"));
+        if (!info.cooled()) {
+            // selada, mas sem climatizador funcionando: nao esta gelada (termometro vermelho)
+            return Component.translatable("message.coldstorage.thermometer.warm", percent);
         }
+        MutableComponent text = Component.translatable("message.coldstorage.thermometer.sealed", percent);
+        text.append(Component.translatable("message.coldstorage.thermometer.cooling",
+                TimeText.format(info.bestRemainingTicks()), info.bestName()));
         return text;
     }
 }

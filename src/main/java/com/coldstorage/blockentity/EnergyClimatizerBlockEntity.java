@@ -95,7 +95,7 @@ public class EnergyClimatizerBlockEntity extends AbstractClimatizerBlockEntity {
 
     @Override
     public double getFactor() {
-        return ColdConfig.ENERGY_CLIMATIZER_FACTOR.get();
+        return ColdConfig.factorFromEfficiency(ColdConfig.ENERGY_CLIMATIZER_EFFICIENCY_PERCENT.get());
     }
 
     @Override

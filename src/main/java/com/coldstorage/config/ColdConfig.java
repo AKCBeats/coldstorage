@@ -5,7 +5,8 @@ import net.minecraftforge.common.ForgeConfigSpec;
 /**
  * Configuracao COMMON (arquivo config/coldstorage-common.toml).
  * Todos os tempos sao em TICKS (20 ticks = 1 segundo; 144000 ticks = 2 horas reais).
- * "Fator" de apodrecimento: 1.0 = velocidade normal do Spoiled; 0.5 = 2x mais lento; 0.333 = 3x mais lento.
+ * "Eficiencia" (em %) = quanto do apodrecimento e IMPEDIDO: 0 = nada (velocidade normal do Spoiled),
+ * 75 = apodrece a 25% da velocidade, 99 = a 1%, 100 = congela por completo.
  */
 public final class ColdConfig {
     public static final ForgeConfigSpec SPEC;
@@ -14,7 +15,9 @@ public final class ColdConfig {
     public static final ForgeConfigSpec.IntValue ICE_TICKS;
     public static final ForgeConfigSpec.IntValue PACKED_ICE_TICKS;
     public static final ForgeConfigSpec.IntValue BLUE_ICE_TICKS;
+    public static final ForgeConfigSpec.IntValue COOLER_BOX_EFFICIENCY_PERCENT;
 
+    public static final ForgeConfigSpec.IntValue FRIDGE_EFFICIENCY_PERCENT;
     public static final ForgeConfigSpec.IntValue FRIDGE_FE_PER_TICK;
     public static final ForgeConfigSpec.IntValue FRIDGE_CAPACITY;
     public static final ForgeConfigSpec.IntValue FRIDGE_MAX_RECEIVE;
@@ -23,13 +26,13 @@ public final class ColdConfig {
     public static final ForgeConfigSpec.IntValue ROOM_MAX_VOLUME;
     public static final ForgeConfigSpec.IntValue ROOM_MAX_SPAN;
     public static final ForgeConfigSpec.IntValue ROOM_SCAN_INTERVAL;
-    public static final ForgeConfigSpec.DoubleValue ROOM_ONLY_FACTOR;
+    public static final ForgeConfigSpec.IntValue ROOM_ONLY_EFFICIENCY_PERCENT;
 
-    public static final ForgeConfigSpec.DoubleValue WATER_CLIMATIZER_FACTOR;
+    public static final ForgeConfigSpec.IntValue WATER_CLIMATIZER_EFFICIENCY_PERCENT;
     public static final ForgeConfigSpec.IntValue WATER_CLIMATIZER_CAPACITY;
     public static final ForgeConfigSpec.IntValue WATER_CLIMATIZER_MB_PER_SECOND;
 
-    public static final ForgeConfigSpec.DoubleValue ENERGY_CLIMATIZER_FACTOR;
+    public static final ForgeConfigSpec.IntValue ENERGY_CLIMATIZER_EFFICIENCY_PERCENT;
     public static final ForgeConfigSpec.IntValue ENERGY_CLIMATIZER_FE_PER_TICK;
     public static final ForgeConfigSpec.IntValue ENERGY_CLIMATIZER_CAPACITY;
     public static final ForgeConfigSpec.IntValue ENERGY_CLIMATIZER_MAX_RECEIVE;
@@ -48,9 +51,13 @@ public final class ColdConfig {
                 .defineInRange("packedIceTicks", 432_000, 20, Integer.MAX_VALUE);
         BLUE_ICE_TICKS = b.comment("Frio gerado por 1 gelo azul, em ticks. Padrao: 864000 = 12 horas reais.")
                 .defineInRange("blueIceTicks", 864_000, 20, Integer.MAX_VALUE);
+        COOLER_BOX_EFFICIENCY_PERCENT = b.comment("Eficiencia da cooler box enquanto tem gelo (%). 75 = a comida apodrece a 25% da velocidade normal.")
+                .defineInRange("efficiencyPercent", 75, 0, 100);
         b.pop();
 
         b.comment("Fridge (Forge Energy)").push("fridge");
+        FRIDGE_EFFICIENCY_PERCENT = b.comment("Eficiencia da geladeira enquanto tem energia (%). 100 = congela por completo.")
+                .defineInRange("efficiencyPercent", 100, 0, 100);
         FRIDGE_FE_PER_TICK = b.comment("FE consumido por tick enquanto a geladeira esta resfriando.")
                 .defineInRange("fePerTick", 10, 1, 1_000_000);
         FRIDGE_CAPACITY = b.comment("Buffer interno de energia (FE).")
@@ -66,19 +73,19 @@ public final class ColdConfig {
                 .defineInRange("maxSpan", 24, 3, 128);
         ROOM_SCAN_INTERVAL = b.comment("De quantos em quantos ticks cada estante reavalia a sala. 100 = 5 segundos.")
                 .defineInRange("scanIntervalTicks", 100, 20, 12_000);
-        ROOM_ONLY_FACTOR = b.comment("Fator de apodrecimento numa sala selada SEM climatizador ligado.",
-                        "1.0 = normal (a sala sozinha nao ajuda). 0.8 = 20% mais lento, etc.")
-                .defineInRange("roomOnlyFactor", 1.0D, 0.0D, 1.0D);
+        ROOM_ONLY_EFFICIENCY_PERCENT = b.comment("Eficiencia (%) de uma sala selada SEM climatizador ligado.",
+                        "0 = a sala sozinha nao ajuda (e o termometro fica vermelho).")
+                .defineInRange("roomOnlyEfficiencyPercent", 0, 0, 100);
 
-        WATER_CLIMATIZER_FACTOR = b.comment("Fator com um climatizador a AGUA ligado na sala. 0.5 = 2x mais lento.")
-                .defineInRange("waterClimatizerFactor", 0.5D, 0.0D, 1.0D);
+        WATER_CLIMATIZER_EFFICIENCY_PERCENT = b.comment("Eficiencia (%) da sala com um climatizador a AGUA ligado. 99 = a comida apodrece a 1% da velocidade.")
+                .defineInRange("waterClimatizerEfficiencyPercent", 99, 0, 100);
         WATER_CLIMATIZER_CAPACITY = b.comment("Tanque do climatizador a agua, em mB.")
                 .defineInRange("waterClimatizerCapacity", 8_000, 1_000, 1_000_000);
         WATER_CLIMATIZER_MB_PER_SECOND = b.comment("Consumo de agua do climatizador, em mB por segundo (aproximado).")
                 .defineInRange("waterClimatizerMbPerSecond", 5, 1, 20);
 
-        ENERGY_CLIMATIZER_FACTOR = b.comment("Fator com um climatizador ELETRICO ligado na sala. 0.3333 = 3x mais lento.")
-                .defineInRange("energyClimatizerFactor", 0.3333D, 0.0D, 1.0D);
+        ENERGY_CLIMATIZER_EFFICIENCY_PERCENT = b.comment("Eficiencia (%) da sala com um climatizador ELETRICO ligado. 99 = a comida apodrece a 1% da velocidade.")
+                .defineInRange("energyClimatizerEfficiencyPercent", 99, 0, 100);
         ENERGY_CLIMATIZER_FE_PER_TICK = b.comment("FE consumido por tick pelo climatizador eletrico.")
                 .defineInRange("energyClimatizerFePerTick", 20, 1, 1_000_000);
         ENERGY_CLIMATIZER_CAPACITY = b.comment("Buffer de energia do climatizador eletrico (FE).")
@@ -95,6 +102,16 @@ public final class ColdConfig {
         b.pop();
 
         SPEC = b.build();
+    }
+
+    /** Eficiencia em % (100 = congela) -> fator de apodrecimento (0 = parado, 1 = velocidade normal). */
+    public static double factorFromEfficiency(int percent) {
+        return Math.max(0.0D, Math.min(1.0D, 1.0D - percent / 100.0D));
+    }
+
+    /** Eficiencia em % -> fracao 0..1 de varreduras do Spoiled em que o bloco se esconde. */
+    public static double hideChance(int percent) {
+        return Math.max(0, Math.min(100, percent)) / 100.0D;
     }
 
     private ColdConfig() {}

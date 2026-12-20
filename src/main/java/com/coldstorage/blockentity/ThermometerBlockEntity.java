@@ -10,7 +10,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** Reavalia a sala de tempos em tempos e troca a cor do termometro (azul = selada, vermelho = nao selada). */
+/** Reavalia a sala de tempos em tempos e troca a cor do termometro (azul = gelada, vermelho = nao selada ou sem climatizador ligado). */
 public class ThermometerBlockEntity extends BlockEntity {
     private long nextScanTick = 0L;
 
@@ -23,7 +23,8 @@ public class ThermometerBlockEntity extends BlockEntity {
         if (now < be.nextScanTick) return;
         be.nextScanTick = now + ColdConfig.THERMOMETER_SCAN_INTERVAL.get() + level.random.nextInt(10);
 
-        boolean sealed = RoomScanner.scan(level, pos).valid();
+        // azul = sala selada COM climatizador ligado; vermelho = sem selar OU sem climatizador funcionando
+        boolean sealed = RoomScanner.scan(level, pos).cooled();
         if (state.getValue(ThermometerBlock.SEALED) != sealed) {
             level.setBlock(pos, state.setValue(ThermometerBlock.SEALED, sealed), Block.UPDATE_CLIENTS);
         }

@@ -103,7 +103,7 @@ public class WaterClimatizerBlockEntity extends AbstractClimatizerBlockEntity {
 
     @Override
     public double getFactor() {
-        return ColdConfig.WATER_CLIMATIZER_FACTOR.get();
+        return ColdConfig.factorFromEfficiency(ColdConfig.WATER_CLIMATIZER_EFFICIENCY_PERCENT.get());
     }
 
     @Override

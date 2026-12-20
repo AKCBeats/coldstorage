@@ -84,6 +84,11 @@ public class FridgeBlockEntity extends AbstractColdBlockEntity {
         return SLOTS;
     }
 
+    @Override
+    protected double hideChance() {
+        return ColdConfig.hideChance(ColdConfig.FRIDGE_EFFICIENCY_PERCENT.get());
+    }
+
     public static void serverTick(Level level, BlockPos pos, BlockState state, FridgeBlockEntity be) {
         be.dropOverflow(level, pos);
 
