@@ -48,6 +48,8 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Supplier;
 
 public final class ModRegistry {
@@ -135,6 +137,37 @@ public final class ModRegistry {
             () -> new ShelfBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
                     .strength(1.5F).sound(SoundType.WOOD).noOcclusion()));
 
+    /** Uma estante para cada madeira do vanilla (usa a textura das tabuas correspondentes). */
+    public static final String[] WOODS = {"oak", "spruce", "birch", "jungle", "acacia", "dark_oak",
+            "mangrove", "cherry", "bamboo", "crimson", "warped"};
+
+    public static final List<RegistryObject<Block>> WOOD_SHELVES = new ArrayList<>();
+
+    static {
+        for (String wood : WOODS) {
+            WOOD_SHELVES.add(blockWithItem("shelf_" + wood, () -> new ShelfBlock(shelfProps(wood))));
+        }
+    }
+
+    private static BlockBehaviour.Properties shelfProps(String wood) {
+        SoundType sound = switch (wood) {
+            case "crimson", "warped" -> SoundType.NETHER_WOOD;
+            case "bamboo" -> SoundType.BAMBOO_WOOD;
+            case "cherry" -> SoundType.CHERRY_WOOD;
+            default -> SoundType.WOOD;
+        };
+        return BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
+                .strength(1.5F).sound(sound).noOcclusion();
+    }
+
+    /** Todas as estantes (a generica + uma por madeira): o mesmo block entity serve para todas. */
+    private static Block[] allShelves() {
+        List<Block> all = new ArrayList<>();
+        all.add(SHELF.get());
+        WOOD_SHELVES.forEach(shelf -> all.add(shelf.get()));
+        return all.toArray(new Block[0]);
+    }
+
     public static final RegistryObject<Block> ENERGY_CLIMATIZER = blockWithItem("climatizer_energy",
             () -> new EnergyClimatizerBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL)
                     .strength(3.0F).sound(SoundType.METAL)));
@@ -169,7 +202,7 @@ public final class ModRegistry {
 
     public static final RegistryObject<BlockEntityType<ShelfBlockEntity>> SHELF_BE =
             BLOCK_ENTITIES.register("shelf",
-                    () -> BlockEntityType.Builder.of(ShelfBlockEntity::new, SHELF.get()).build(null));
+                    () -> BlockEntityType.Builder.of(ShelfBlockEntity::new, allShelves()).build(null));
 
     public static final RegistryObject<BlockEntityType<EnergyClimatizerBlockEntity>> ENERGY_CLIMATIZER_BE =
             BLOCK_ENTITIES.register("climatizer_energy",

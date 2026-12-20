@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "coldstorage:block/shelf_birch"
+    },
+    "facing=east": {
+      "model": "coldstorage:block/shelf_birch",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "coldstorage:block/shelf_birch",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "coldstorage:block/shelf_birch",
+      "y": 270
+    }
+  }
+}

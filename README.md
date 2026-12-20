@@ -42,6 +42,10 @@ Sala selada com estantes e climatizadores. Tudo abaixo ainda e um rascunho para 
 e a mensagem mostra a coordenada do vazamento. Isso inclui o pedregulho e a porta CRUOS (nao cozidos). Blocos nao-cubicos (tochas, escadas, lajes...) sao tratados como interior,
 entao um buraco coberto por uma laje continua vazando. Limites na config (`maxVolume`, `maxSpan`).
 
+**Estantes por madeira:** alem da estante generica (qualquer tabua), ha **uma estante para cada madeira do vanilla** (carvalho, pinheiro,
+betula, selva, acacia, carvalho-escuro, mangue, cerejeira, bambu, carmesim, distorcido), com a textura das tabuas correspondentes.
+Todas funcionam igual. Receita de cada uma: 6 tabuas daquela madeira + 2 argilas.
+
 **Estante:** so pode ser colocada dentro de sala valida. 4 vaos (2 prateleiras x 2), meio bloco de profundidade, itens visiveis, aceita qualquer
 comida (itens comestiveis + tag `coldstorage:shelf_food`). Clique na FRENTE: com comida na mao coloca no vao mirado;
 de mao vazia pega a pilha (agachado = 1 item). Clique nas OUTRAS faces: mostra o estado da sala e a velocidade do apodrecimento.

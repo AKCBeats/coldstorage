@@ -1,6 +1,17 @@
 {
   "replace": false,
   "values": [
-    "coldstorage:shelf"
+    "coldstorage:shelf",
+    "coldstorage:shelf_oak",
+    "coldstorage:shelf_spruce",
+    "coldstorage:shelf_birch",
+    "coldstorage:shelf_jungle",
+    "coldstorage:shelf_acacia",
+    "coldstorage:shelf_dark_oak",
+    "coldstorage:shelf_mangrove",
+    "coldstorage:shelf_cherry",
+    "coldstorage:shelf_bamboo",
+    "coldstorage:shelf_crimson",
+    "coldstorage:shelf_warped"
   ]
 }

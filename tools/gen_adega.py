@@ -455,8 +455,34 @@ def run(c):
            {"R": i("minecraft:redstone"), "I": i("minecraft:iron_ingot"), "G": i("minecraft:gold_ingot")},
            f"{MOD}:efficiency_upgrade")
 
+    # ------------------------------------------------------------------ estantes por madeira (textura = tabuas do vanilla)
+    WOODS = [("oak", "Oak", "Carvalho"), ("spruce", "Spruce", "Pinheiro"), ("birch", "Birch", "Bétula"),
+             ("jungle", "Jungle", "Selva"), ("acacia", "Acacia", "Acácia"), ("dark_oak", "Dark Oak", "Carvalho-escuro"),
+             ("mangrove", "Mangrove", "Mangue"), ("cherry", "Cherry", "Cerejeira"), ("bamboo", "Bamboo", "Bambu"),
+             ("crimson", "Crimson", "Carmesim"), ("warped", "Warped", "Distorcido")]
+    for wood, en_name, pt_name in WOODS:
+        name = f"shelf_{wood}"
+        planks = f"minecraft:block/{wood}_planks"
+        def wbox(f, t):
+            return {"from": f, "to": t, "faces": {d: {"texture": "#wood"} for d in ("north", "south", "east", "west", "up", "down")}}
+        w(f"{A}/models/block/{name}.json", {
+            "parent": "minecraft:block/block",
+            "textures": {"wood": planks, "particle": planks},
+            "elements": [
+                wbox([0, 0, 14], [16, 16, 16]), wbox([0, 0, 8], [2, 16, 14]), wbox([14, 0, 8], [16, 16, 14]),
+                wbox([2, 0, 8], [14, 2, 14]), wbox([2, 7, 8], [14, 9, 14]), wbox([2, 14, 8], [14, 16, 14])]})
+        w(f"{A}/blockstates/{name}.json", {"variants": {
+            f"facing={f}": ({"model": f"{MOD}:block/{name}", "y": y} if y else {"model": f"{MOD}:block/{name}"})
+            for f, y in ROT.items()}})
+        item_parent(name, f"{MOD}:block/{name}")
+        self_drop(name)
+        shaped(name, ["PPP", "C C", "PPP"], {"P": i(f"minecraft:{wood}_planks"), "C": i("minecraft:clay_ball")}, f"{MOD}:{name}")
+        c["lang_en"][f"block.{MOD}.{name}"] = f"Cellar Shelf ({en_name})"
+        c["lang_pt"][f"block.{MOD}.{name}"] = f"Estante de Adega ({pt_name})"
+
     # ------------------------------------------------------------------ tags
-    w(f"{R}/data/minecraft/tags/blocks/mineable/axe.json", {"replace": False, "values": [f"{MOD}:shelf"]})
+    w(f"{R}/data/minecraft/tags/blocks/mineable/axe.json", {"replace": False,
+                                                              "values": [f"{MOD}:shelf"] + [f"{MOD}:shelf_{wd}" for wd, _, _ in WOODS]})
     w(f"{R}/data/minecraft/tags/blocks/stairs.json", {"replace": False, "values": [f"{MOD}:sealed_stairs"]})
     w(f"{R}/data/minecraft/tags/blocks/slabs.json", {"replace": False, "values": [f"{MOD}:sealed_slab"]})
     w(f"{R}/data/minecraft/tags/blocks/walls.json", {"replace": False, "values": [f"{MOD}:sealed_wall"]})
