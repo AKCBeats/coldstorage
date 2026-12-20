@@ -90,11 +90,11 @@ Tambem da para rodar manualmente: Actions > "Build mod" > Run workflow.
 ## Compilar na sua maquina
 1. Copie `gradlew`, `gradlew.bat` e a pasta `gradle/` (jar do wrapper) do **MDK oficial Forge 1.20.1-47.3.0** para esta pasta
    (o `gradle-wrapper.properties` ja esta aqui, Gradle 8.1.1). Precisa de JDK 17.
-2. `./gradlew build` -> o jar sai em `build/libs/coldstorage-0.1.0.jar`
+2. `./gradlew build` -> o jar sai em `build/libs/coldstorage-1.1.0.jar`
 3. Para IntelliJ/Eclipse: importe como projeto Gradle e rode `genIntellijRuns` / `genEclipseRuns`.
 
 ## Testar (jeito mais confiavel)
-Copie `coldstorage-0.1.0.jar` e o jar do Spoiled para a pasta `mods` de uma instancia Forge 1.20.1.
+Copie `coldstorage-1.1.0.jar` e o jar do Spoiled para a pasta `mods` de uma instancia Forge 1.20.1.
 (O `runClient` com o Spoiled dentro e experimental por causa dos Mixins dele: ha um trecho comentado no `build.gradle`.)
 
 Roteiro:

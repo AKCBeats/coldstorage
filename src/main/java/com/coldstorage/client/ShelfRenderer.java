@@ -50,16 +50,16 @@ public class ShelfRenderer implements BlockEntityRenderer<ShelfBlockEntity> {
 
             int col = slot % 2;
             int row = slot / 2;
-            double along = (col - 0.5D) * 0.4375D;     // dois vaos: -0.21875 e +0.21875 do centro (7 px entre os centros)
+            double along = (col - 0.5D) * 0.40625D;    // dois vaos: -0.203 e +0.203 do centro (6,5 px entre os centros)
             // a estante tem meio bloco de profundidade, encostada no fundo: itens 0.25 "para tras" do centro
             double x = 0.5D + rx * along - fx * 0.25D;
             double z = 0.5D + rz * along - fz * 0.25D;
-            double y = row == 0 ? 0.24D : 0.68D;      // apoiados nas tabuas
+            double y = row == 0 ? 0.28D : 0.72D;      // centro de cada vao, entre as tabuas
 
             poseStack.pushPose();
             poseStack.translate(x, y, z);
             poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - front.toYRot()));
-            poseStack.scale(0.45F, 0.45F, 0.45F);     // ~3,6 px por item: nao encostam um no outro
+            poseStack.scale(0.34F, 0.34F, 0.34F);     // cabe dentro do vao (5 px de altura) sem tocar nas tabuas
             itemRenderer.renderStatic(stack, ItemDisplayContext.FIXED, light, OverlayTexture.NO_OVERLAY,
                     poseStack, buffer, level, (int) be.getBlockPos().asLong() + slot);
             poseStack.popPose();
